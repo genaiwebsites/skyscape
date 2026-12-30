@@ -1,28 +1,39 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { B612_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-ibm-plex-mono',
+const erode = localFont({
+  src: [
+    { path: './fonts/Erode-Light.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/Erode-LightItalic.woff2', weight: '300', style: 'italic' },
+    { path: './fonts/Erode-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Erode-Italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/Erode-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Erode-Semibold.woff2', weight: '600', style: 'normal' },
+  ],
+  variable: '--font-erode',
   display: 'swap',
+  fallback: ['Georgia', 'serif'],
 });
 
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  weight: ['400', '500'],
-  variable: '--font-newsreader',
+const switzer = localFont({
+  src: [
+    { path: './fonts/Switzer-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Switzer-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Switzer-Semibold.woff2', weight: '600', style: 'normal' },
+  ],
+  variable: '--font-switzer',
   display: 'swap',
+  fallback: ['system-ui', '-apple-system', 'sans-serif'],
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const b612Mono = B612_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
+  weight: ['400', '700'],
+  variable: '--font-b612-mono',
   display: 'swap',
 });
 
@@ -122,7 +133,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ibmPlexMono.variable} ${newsreader.variable} ${jakarta.variable}`}
+      className={`${erode.variable} ${switzer.variable} ${b612Mono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -132,14 +143,6 @@ export default function RootLayout({
           as="image"
           href="/images/hero/mauritius-coastal-drone-photography-skyscape.jpg"
           fetchPriority="high"
-        />
-        {/* Font preconnects */}
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
-        {/* Zodiak + Satoshi fallback */}
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=zodiak@400,401&f[]=satoshi@400,500,700&display=swap"
-          rel="stylesheet"
         />
         {/* JSON-LD Structured Data Schema for Knowledge Graph, AI Citations & Licensable Badges */}
         <script

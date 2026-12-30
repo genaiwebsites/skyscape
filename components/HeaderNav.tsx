@@ -131,19 +131,19 @@ export default function HeaderNav() {
           <nav className="mobile-menu-nav">
             <a href="#about" onClick={() => handleNavClick('about', 'mobile_nav')}>
               <small>01</small>
-              <span>PILOT &amp; ABOUT</span>
+              <span>Pilot &amp; About</span>
             </a>
             <a href="#descent" onClick={() => handleNavClick('descent', 'mobile_nav')}>
               <small>02</small>
-              <span>FLIGHT DESCENT</span>
+              <span>Flight Descent</span>
             </a>
             <a href="#work" onClick={() => handleNavClick('work', 'mobile_nav')}>
               <small>03</small>
-              <span>FEATURED WORK</span>
+              <span>Featured Work</span>
             </a>
             <a href="#contact" onClick={() => handleNavClick('contact', 'mobile_nav')}>
               <small>04</small>
-              <span>CONTACT &amp; TOUCHDOWN</span>
+              <span>Contact &amp; Touchdown</span>
             </a>
           </nav>
 

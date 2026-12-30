@@ -165,9 +165,8 @@ export default function SkyscapeEngine() {
               w.className = 'w';
               [...tok].forEach((ch) => {
                 const c = document.createElement('span');
-                c.className = 'c';
+                c.className = ital ? 'c em-part' : 'c';
                 c.textContent = ch;
-                if (ital) c.style.cssText = 'font-style:italic;color:var(--haze)';
                 w.appendChild(c);
                 chars.push(c);
               });

@@ -6,55 +6,77 @@ import { ContactEmailLink, ContactInstagramLink } from '@/components/ContactLink
 export default function Home() {
   return (
     <>
-      {/* ── Ambient earth glow (fixed) ── */}
+      {/* ── Tactile Darkroom Atmospheric Layers (fixed, GPU-safe) ── */}
+      <div className="atm-field" aria-hidden="true" />
+      <div className="sky-optic-grid" aria-hidden="true" />
+      <div className="sky-optic-bg" aria-hidden="true">
+        <svg className="sky-optic-svg" viewBox="0 0 800 800" fill="none">
+          {/* Outer azimuth degree ring (slow drift) */}
+          <g className="sky-optic-dial">
+            <circle cx="400" cy="400" r="356" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.4" />
+            <circle cx="400" cy="400" r="342" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.5 16.5" strokeOpacity="0.55" />
+            <circle cx="400" cy="400" r="300" stroke="currentColor" strokeWidth="0.6" strokeDasharray="4 10" strokeOpacity="0.28" />
+            <g stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.45">
+              <line x1="400" y1="26" x2="400" y2="54" />
+              <line x1="400" y1="746" x2="400" y2="774" />
+              <line x1="26" y1="400" x2="54" y2="400" />
+              <line x1="746" y1="400" x2="774" y2="400" />
+            </g>
+            <g stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.28">
+              <line x1="148" y1="148" x2="164" y2="164" />
+              <line x1="652" y1="148" x2="636" y2="164" />
+              <line x1="148" y1="652" x2="164" y2="636" />
+              <line x1="652" y1="652" x2="636" y2="636" />
+            </g>
+          </g>
+
+          {/* Static calibrated altitude rings & nadir crosshair */}
+          <circle cx="400" cy="400" r="244" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.24" />
+          <circle cx="400" cy="400" r="168" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 7" strokeOpacity="0.32" />
+          <circle cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.26" />
+          <line x1="400" y1="90" x2="400" y2="710" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.16" />
+          <line x1="90" y1="400" x2="710" y2="400" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.16" />
+          <circle cx="400" cy="400" r="3" fill="currentColor" fillOpacity="0.55" />
+
+          {/* Pulsating radio-altimeter ping rings */}
+          <circle className="sky-ping sky-ping-a" cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.9" />
+          <circle className="sky-ping sky-ping-b" cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.9" />
+        </svg>
+      </div>
       <div className="earthshift" id="earthshift" aria-hidden="true" />
+      <div className="film-grain" aria-hidden="true" />
 
-      {/* ── High-Tech Quadcopter Telemetry Preloader ── */}
+      {/* ── Minimalist Optical Preloader ── */}
       <div className="pre" id="pre">
-        {/* Animated HUD Grid & Radial Pulse Background */}
-        <div className="pre-bg-grid" aria-hidden="true" />
-        <div className="pre-glow" aria-hidden="true" />
+        <div className="pre-optic-grid" aria-hidden="true" />
 
-        {/* Corner Reticle Accents */}
-        <div className="pre-reticle tl" aria-hidden="true">+</div>
-        <div className="pre-reticle tr" aria-hidden="true">+</div>
-        <div className="pre-reticle bl" aria-hidden="true">+</div>
-        <div className="pre-reticle br" aria-hidden="true">+</div>
-
-        {/* Tactical Compass Flight Heading Tape */}
-        <div className="pre-compass-tape" aria-hidden="true">
-          <span>330°</span><span>345°</span><span className="north">N 000°</span><span>015°</span><span>030°</span><span className="ne">045° NE</span>
-        </div>
-
-        {/* Top telemetry status bar */}
+        {/* Quiet top bar */}
         <div className="pre-top">
           <div className="pre-brand">
-            <span className="beacon" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/skyscape-aerial-photography-logo-white.png"
               alt="Skyscape Photography Logo"
               className="pre-logo"
-              width={38}
-              height={38}
+              width={28}
+              height={28}
             />
             <span className="pre-brand-text">SKYSCAPE PHOTOGRAPHY</span>
           </div>
           <div className="pre-tele-status">
-            <span id="preSats" className="sats-tag">GPS LOCK • 18 SATS</span>
+            <span id="preSats" className="sats-tag">Acquiring GPS</span>
           </div>
         </div>
 
-        {/* Center Drone & Tactical Flight Simulation HUD */}
+        {/* Center optical nadir aperture & restrained live telemetry */}
         <div className="pre-flight-hud" aria-hidden="true">
-          {/* Left Telemetry Simulation Wing */}
           <div className="pre-hud-wing left">
             <div className="hud-metric">
-              <small>PITCH</small>
+              <small>Pitch</small>
               <b id="hudPitch">-15.4°</b>
             </div>
             <div className="hud-metric">
-              <small>ROLL</small>
+              <small>Roll</small>
               <b id="hudRoll">+0.8°</b>
             </div>
             <div className="hud-metric">
@@ -62,136 +84,171 @@ export default function Home() {
               <b id="hudVS">+1.8 m/s</b>
             </div>
             <div className="hud-metric">
-              <small>WIND</small>
-              <b id="hudWind">3.2 m/s ↘</b>
+              <small>Wind</small>
+              <b id="hudWind">3.2 m/s</b>
             </div>
-            {/* SVG Pitch Ladder Graphic */}
-            <svg className="hud-pitch-svg" viewBox="0 0 60 80" fill="none">
-              <line x1="10" y1="20" x2="50" y2="20" stroke="rgba(124,167,194,0.4)" strokeWidth="1" />
-              <line x1="18" y1="35" x2="42" y2="35" stroke="rgba(124,167,194,0.6)" strokeWidth="1.5" />
-              <line x1="10" y1="50" x2="50" y2="50" stroke="rgba(124,167,194,0.4)" strokeWidth="1" />
-              <line x1="22" y1="65" x2="38" y2="65" stroke="rgba(124,167,194,0.3)" strokeWidth="1" />
-            </svg>
           </div>
 
-          {/* Center Quadcopter Stage & Radar */}
           <div className="pre-drone-stage">
-            <div className="pre-radar-sweep" />
-            <div className="pre-hud-ring ring-outer" />
-            <div className="pre-hud-ring ring-inner" />
-            <div className="pre-crosshair ch-h" />
-            <div className="pre-crosshair ch-v" />
+            {/* Layer 1: Precision optical radar & azimuth compass (behind drone) */}
+            <svg className="pre-aperture-svg" viewBox="0 0 320 320" fill="none">
+              <circle cx="160" cy="160" r="146" stroke="rgba(242,241,237,0.12)" strokeWidth="0.7" />
+              <g className="pre-dial">
+                <circle cx="160" cy="160" r="134" stroke="rgba(200, 205, 211,0.34)" strokeWidth="3.2" strokeDasharray="0.7 13.33" />
+                <circle cx="160" cy="160" r="134" stroke="rgba(242,241,237,0.42)" strokeWidth="5.5" strokeDasharray="0.9 69.26" />
+                <circle cx="160" cy="160" r="126" stroke="rgba(242,241,237,0.10)" strokeWidth="0.6" />
+              </g>
+              <circle cx="160" cy="160" r="98" stroke="rgba(242,241,237,0.12)" strokeWidth="0.65" strokeDasharray="2 5" />
+              <circle cx="160" cy="160" r="58" stroke="rgba(200, 205, 211,0.22)" strokeWidth="0.65" />
+              {/* Subtle axis hairlines leaving center crisp behind fuselage */}
+              <line x1="160" y1="10" x2="160" y2="92" stroke="rgba(242,241,237,0.16)" strokeWidth="0.6" />
+              <line x1="160" y1="228" x2="160" y2="310" stroke="rgba(242,241,237,0.14)" strokeWidth="0.6" />
+              <line x1="10" y1="160" x2="92" y2="160" stroke="rgba(242,241,237,0.14)" strokeWidth="0.6" />
+              <line x1="228" y1="160" x2="310" y2="160" stroke="rgba(242,241,237,0.14)" strokeWidth="0.6" />
+              {/* Cardinal index ticks */}
+              <line x1="160" y1="6" x2="160" y2="18" stroke="rgba(242,241,237,0.68)" strokeWidth="1" />
+              <line x1="160" y1="302" x2="160" y2="314" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
+              <line x1="6" y1="160" x2="18" y2="160" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
+              <line x1="302" y1="160" x2="314" y2="160" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
+              {/* Expanding radio-altimeter ping rings */}
+              <circle className="pre-ping pre-ping-a" cx="160" cy="160" r="34" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.75" />
+              <circle className="pre-ping pre-ping-b" cx="160" cy="160" r="34" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.75" />
+            </svg>
 
-            {/* Cardinal Direction Indicators */}
+            {/* Layer 2: Precision top-down orthographic quadcopter (DJI Air 2S blueprint) */}
+            <svg className="pre-drone-svg" viewBox="0 0 240 240" fill="none">
+              {/* Rotor wash disc halos */}
+              <circle cx="52" cy="64" r="34" stroke="rgba(200, 205, 211,0.24)" strokeWidth="0.6" strokeDasharray="3 4" />
+              <circle cx="188" cy="64" r="34" stroke="rgba(200, 205, 211,0.24)" strokeWidth="0.6" strokeDasharray="3 4" />
+              <circle cx="62" cy="176" r="32" stroke="rgba(200, 205, 211,0.20)" strokeWidth="0.6" strokeDasharray="3 4" />
+              <circle cx="178" cy="176" r="32" stroke="rgba(200, 205, 211,0.20)" strokeWidth="0.6" strokeDasharray="3 4" />
+
+              {/* Swept tapered carbon arms (front wider, rear swept back) */}
+              <path d="M107 104 L55 61 L49 67 L101 114 Z" fill="#13171C" stroke="rgba(242,241,237,0.58)" strokeWidth="0.85" strokeLinejoin="round" />
+              <path d="M133 104 L185 61 L191 67 L139 114 Z" fill="#13171C" stroke="rgba(242,241,237,0.58)" strokeWidth="0.85" strokeLinejoin="round" />
+              <path d="M108 138 L59 173 L65 179 L111 146 Z" fill="#13171C" stroke="rgba(242,241,237,0.52)" strokeWidth="0.85" strokeLinejoin="round" />
+              <path d="M132 138 L181 173 L175 179 L129 146 Z" fill="#13171C" stroke="rgba(242,241,237,0.52)" strokeWidth="0.85" strokeLinejoin="round" />
+
+              {/* Subtle folding hinge joints on arms */}
+              <line x1="94" y1="98" x2="100" y2="106" stroke="rgba(200, 205, 211,0.45)" strokeWidth="0.7" />
+              <line x1="146" y1="98" x2="140" y2="106" stroke="rgba(200, 205, 211,0.45)" strokeWidth="0.7" />
+              <line x1="98" y1="146" x2="104" y2="152" stroke="rgba(200, 205, 211,0.4)" strokeWidth="0.7" />
+              <line x1="142" y1="146" x2="136" y2="152" stroke="rgba(200, 205, 211,0.4)" strokeWidth="0.7" />
+
+              {/* Central sculpted fuselage (DJI Air 2S planform) */}
+              <path
+                d="M120 74 C128 74 134 80 135 89 L136 135 C135 149 129 162 124 166 L116 166 C111 162 105 149 104 135 L105 89 C106 80 112 74 120 74 Z"
+                fill="#111519"
+                stroke="rgba(242,241,237,0.82)"
+                strokeWidth="1.05"
+                strokeLinejoin="round"
+              />
+              {/* Dorsal canopy & battery bay seamlines */}
+              <path d="M111 93 L129 93 L128 148 C126 151 123 153 120 153 C117 153 114 151 112 148 Z" fill="#171C22" stroke="rgba(200, 205, 211,0.34)" strokeWidth="0.7" />
+              <line x1="112" y1="116" x2="128" y2="116" stroke="rgba(242,241,237,0.22)" strokeWidth="0.6" />
+              {/* Forward obstacle-sensing optical pair */}
+              <rect x="111" y="79" width="5.5" height="2.4" rx="1" fill="rgba(200, 205, 211,0.55)" />
+              <rect x="123.5" y="79" width="5.5" height="2.4" rx="1" fill="rgba(200, 205, 211,0.55)" />
+              {/* Nose 1" CMOS gimbal housing */}
+              <circle cx="120" cy="87" r="3.4" fill="#0B0D0F" stroke="rgba(200, 205, 211,0.72)" strokeWidth="0.8" />
+              <circle cx="120" cy="87" r="1.2" fill="var(--haze)" />
+              {/* Battery charge micro-dots */}
+              <circle cx="120" cy="127" r="0.9" fill="rgba(242,241,237,0.7)" />
+              <circle cx="120" cy="132" r="0.9" fill="rgba(242,241,237,0.7)" />
+              <circle cx="120" cy="137" r="0.9" fill="rgba(242,241,237,0.45)" />
+              <circle cx="120" cy="142" r="0.9" fill="rgba(242,241,237,0.25)" />
+              {/* Rear cooling vents */}
+              <line x1="115" y1="158" x2="125" y2="158" stroke="rgba(242,241,237,0.28)" strokeWidth="0.6" />
+              <line x1="117" y1="161" x2="123" y2="161" stroke="rgba(242,241,237,0.2)" strokeWidth="0.6" />
+
+              {/* Spinning rotor blades: FL (CW) */}
+              <g className="pre-rotor rotor-fl">
+                <circle cx="52" cy="64" r="31" stroke="rgba(242,241,237,0.18)" strokeWidth="0.7" strokeDasharray="24 72" />
+                <path d="M52 64 C40 61 28 60 19 63 C28 67 40 67 52 64 Z" fill="rgba(242,241,237,0.48)" />
+                <path d="M52 64 C64 67 76 68 85 65 C76 61 64 61 52 64 Z" fill="rgba(242,241,237,0.48)" />
+              </g>
+              {/* FR (CCW) */}
+              <g className="pre-rotor rotor-fr">
+                <circle cx="188" cy="64" r="31" stroke="rgba(242,241,237,0.18)" strokeWidth="0.7" strokeDasharray="24 72" />
+                <path d="M188 64 C176 61 164 60 155 63 C164 67 176 67 188 64 Z" fill="rgba(242,241,237,0.48)" />
+                <path d="M188 64 C200 67 212 68 221 65 C212 61 200 61 188 64 Z" fill="rgba(242,241,237,0.48)" />
+              </g>
+              {/* RL (CCW) */}
+              <g className="pre-rotor rotor-rl">
+                <circle cx="62" cy="176" r="29" stroke="rgba(242,241,237,0.16)" strokeWidth="0.7" strokeDasharray="22 68" />
+                <path d="M62 176 C51 173 40 172 32 175 C40 179 51 179 62 176 Z" fill="rgba(242,241,237,0.42)" />
+                <path d="M62 176 C73 179 84 180 92 177 C84 173 73 173 62 176 Z" fill="rgba(242,241,237,0.42)" />
+              </g>
+              {/* RR (CW) */}
+              <g className="pre-rotor rotor-rr">
+                <circle cx="178" cy="176" r="29" stroke="rgba(242,241,237,0.16)" strokeWidth="0.7" strokeDasharray="22 68" />
+                <path d="M178 176 C167 173 156 172 148 175 C156 179 167 179 178 176 Z" fill="rgba(242,241,237,0.42)" />
+                <path d="M178 176 C189 179 200 180 208 177 C200 173 189 173 178 176 Z" fill="rgba(242,241,237,0.42)" />
+              </g>
+
+              {/* Machined brushless motor bells & pinpoint navigation LEDs */}
+              <circle cx="52" cy="64" r="6.8" fill="#121519" stroke="rgba(242,241,237,0.72)" strokeWidth="0.85" />
+              <circle cx="52" cy="64" r="3" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.6" />
+              <circle cx="52" cy="64" r="1.2" fill="var(--haze)" className="pre-led" />
+
+              <circle cx="188" cy="64" r="6.8" fill="#121519" stroke="rgba(242,241,237,0.72)" strokeWidth="0.85" />
+              <circle cx="188" cy="64" r="3" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.6" />
+              <circle cx="188" cy="64" r="1.2" fill="var(--haze)" className="pre-led" />
+
+              <circle cx="62" cy="176" r="6.4" fill="#121519" stroke="rgba(242,241,237,0.65)" strokeWidth="0.85" />
+              <circle cx="62" cy="176" r="2.8" stroke="rgba(201,154,107,0.5)" strokeWidth="0.6" />
+              <circle cx="62" cy="176" r="1.2" fill="var(--amber)" className="pre-led pre-led-rear" />
+
+              <circle cx="178" cy="176" r="6.4" fill="#121519" stroke="rgba(242,241,237,0.65)" strokeWidth="0.85" />
+              <circle cx="178" cy="176" r="2.8" stroke="rgba(201,154,107,0.5)" strokeWidth="0.6" />
+              <circle cx="178" cy="176" r="1.2" fill="var(--amber)" className="pre-led pre-led-rear" />
+            </svg>
+
             <span className="cardinal n">N</span>
             <span className="cardinal e">E</span>
             <span className="cardinal s">S</span>
             <span className="cardinal w">W</span>
-
-            {/* Animated Quadcopter Vector SVG */}
-            <div className="pre-drone-svg-wrap">
-              <svg className="pre-drone-svg" viewBox="0 0 200 200" fill="none">
-                <circle cx="100" cy="100" r="88" stroke="rgba(124,167,194,0.18)" strokeWidth="1" strokeDasharray="4 4" />
-                <circle cx="100" cy="100" r="54" stroke="rgba(124,167,194,0.28)" strokeWidth="1" />
-
-                <line x1="52" y1="52" x2="148" y2="148" stroke="var(--fog)" strokeWidth="4.5" strokeLinecap="round" />
-                <line x1="148" y1="52" x2="52" y2="148" stroke="var(--fog)" strokeWidth="4.5" strokeLinecap="round" />
-
-                <rect x="84" y="74" width="32" height="52" rx="8" fill="#0c121c" stroke="var(--haze)" strokeWidth="2" />
-                <circle cx="100" cy="90" r="7" fill="#182436" stroke="var(--amber)" strokeWidth="1.5" />
-                <path d="M96 112 h8 v6 h-8 z" fill="var(--haze)" />
-
-                <g className="prop-group prop-tl">
-                  <circle cx="52" cy="52" r="22" stroke="rgba(124,167,194,0.4)" strokeWidth="1" strokeDasharray="3 3" />
-                  <ellipse cx="52" cy="52" rx="22" ry="4" fill="rgba(238,243,247,0.45)" className="prop-spin" />
-                  <circle cx="52" cy="52" r="5" fill="#182436" stroke="var(--haze)" strokeWidth="1.5" />
-                  <circle cx="52" cy="52" r="2" fill="var(--haze)" className="led-blink" />
-                </g>
-
-                <g className="prop-group prop-tr">
-                  <circle cx="148" cy="52" r="22" stroke="rgba(124,167,194,0.4)" strokeWidth="1" strokeDasharray="3 3" />
-                  <ellipse cx="148" cy="52" rx="22" ry="4" fill="rgba(238,243,247,0.45)" className="prop-spin prop-rev" />
-                  <circle cx="148" cy="52" r="5" fill="#182436" stroke="var(--haze)" strokeWidth="1.5" />
-                  <circle cx="148" cy="52" r="2" fill="var(--haze)" className="led-blink" />
-                </g>
-
-                <g className="prop-group prop-bl">
-                  <circle cx="52" cy="148" r="22" stroke="rgba(124,167,194,0.4)" strokeWidth="1" strokeDasharray="3 3" />
-                  <ellipse cx="52" cy="148" rx="22" ry="4" fill="rgba(238,243,247,0.45)" className="prop-spin prop-rev" />
-                  <circle cx="52" cy="148" r="5" fill="#182436" stroke="var(--haze)" strokeWidth="1.5" />
-                  <circle cx="52" cy="148" r="2" fill="var(--amber)" className="led-blink-alt" />
-                </g>
-
-                <g className="prop-group prop-br">
-                  <circle cx="148" cy="148" r="22" stroke="rgba(124,167,194,0.4)" strokeWidth="1" strokeDasharray="3 3" />
-                  <ellipse cx="148" cy="148" rx="22" ry="4" fill="rgba(238,243,247,0.45)" className="prop-spin" />
-                  <circle cx="148" cy="148" r="5" fill="#182436" stroke="var(--haze)" strokeWidth="1.5" />
-                  <circle cx="148" cy="148" r="2" fill="var(--amber)" className="led-blink-alt" />
-                </g>
-              </svg>
-            </div>
           </div>
 
-          {/* Right Optics Telemetry Wing */}
           <div className="pre-hud-wing right">
             <div className="hud-metric">
-              <small>CAM OPTICS</small>
-              <b>4K 60FPS D-LOG</b>
+              <small>Sensor</small>
+              <b>1&quot; CMOS · D-Log</b>
             </div>
             <div className="hud-metric">
-              <small>GIMBAL</small>
-              <b>-15.0° LOCK</b>
+              <small>Gimbal</small>
+              <b>-90.0° Nadir</b>
             </div>
             <div className="hud-metric">
-              <small>LATENCY</small>
+              <small>Latency</small>
               <b id="hudLatency">12 ms</b>
             </div>
             <div className="hud-metric">
-              <small>STORAGE</small>
-              <b>482 GB FREE</b>
+              <small>Ceiling</small>
+              <b>299 m AGL</b>
             </div>
-            {/* SVG Rangefinder Reticle Graphic */}
-            <svg className="hud-range-svg" viewBox="0 0 60 80" fill="none">
-              <path d="M15 25 H25 V15" stroke="rgba(124,167,194,0.5)" strokeWidth="1.5" />
-              <path d="M45 25 H35 V15" stroke="rgba(124,167,194,0.5)" strokeWidth="1.5" />
-              <path d="M15 55 H25 V65" stroke="rgba(124,167,194,0.5)" strokeWidth="1.5" />
-              <path d="M45 55 H35 V65" stroke="rgba(124,167,194,0.5)" strokeWidth="1.5" />
-              <circle cx="30" cy="40" r="4" fill="var(--haze)" />
-            </svg>
           </div>
         </div>
 
-        {/* Ultra-Clean Modern Footer Telemetry */}
+        {/* Restrained bottom altitude counter & 1px progress rule */}
         <div className="pre-bottom">
           <div className="pre-mid">
-            {/* Left Altimeter Unit */}
             <div className="pre-alt-unit">
-              <span className="pre-alt-label">ALTITUDE</span>
+              <span className="pre-alt-label">Altitude</span>
               <div className="pre-count">
-                <span id="preNum">000</span><small>m</small>
+                <span id="preNum">000</span><small>m AGL</small>
               </div>
             </div>
 
-            {/* Center Telemetry Ticker */}
             <div className="pre-center-tele">
-              <span className="tele-coords">28.6139° N · 77.2090° E</span>
-              <span className="tele-sep">•</span>
-              <span className="tele-batt">BATT 98%</span>
-              <span className="tele-sep">•</span>
-              <span className="tele-link">5.8GHz LINK</span>
+              <span>28.6139° N · 77.2090° E</span>
             </div>
 
-            {/* Right Status Badge */}
             <div className="pre-status-box">
-              <div className="pre-status-badge">
-                <span className="status-pulse" />
-                <span className="pre-status-sys">SYS //</span>
-                <span className="pre-status" id="preStatus">MOTORS ARMED</span>
-              </div>
+              <span className="pre-status" id="preStatus">Motors armed</span>
             </div>
           </div>
 
-          {/* Integrated Sleek Loading Bar */}
           <div className="pre-bar-wrap">
             <div className="pre-bar"><i id="preBar" /></div>
           </div>
@@ -317,7 +374,6 @@ export default function Home() {
         <section className="shell about" id="about" data-alt="245">
           <div className="wrap g12">
             <div className="col-main">
-              <p className="eyebrow" data-anim="fade">About the artist</p>
               <h2 className="display d2" data-split>
                 The unseen earth. <em>Felt from the sky.</em>
               </h2>
@@ -331,10 +387,6 @@ export default function Home() {
                 My flights have spanned diverse Indian states, anchored by strict discipline, airspace legalities, and deep advocacy for responsible drone aviation. As my lens continues to ascend, I carry a lingering dream: to journey into the sacred, mist-veiled frontiers of <strong>North East India</strong> and unveil its untouched wonder to the world.
               </p>
               <blockquote className="quote" data-anim="fade">
-                <div className="quote-badge" aria-hidden="true">
-                  <span className="quote-pip" />
-                  <span className="quote-datum">Flight Philosophy</span>
-                </div>
                 <p>&ldquo;Long before the propellers turn, I am already flying in my head, searching for the symmetries the earth only whispers to the sky.&rdquo;</p>
                 <footer>
                   <span className="quote-author">Kshitiz Bathwal</span>
@@ -374,7 +426,6 @@ export default function Home() {
         <section className="shell log" data-alt="215" aria-label="Flight log">
           <div className="wrap">
             <div className="log-head" data-anim="fade">
-              <p className="eyebrow">Flight log · cumulative</p>
               <span className="note">Verified telemetric flight records</span>
             </div>
             <div className="log-grid" id="logGrid">
@@ -432,8 +483,7 @@ export default function Home() {
         <section className="sc shell" id="descent" data-alt="180" aria-label="What changes as the aircraft descends">
           <div className="sc-in wrap" id="scIn">
             <div className="sc-copy">
-              <p className="eyebrow" data-anim="fade">Descent · 299 m to 38 m</p>
-              <h2 className="display d3" data-split style={{ marginTop: 'clamp(16px,2.4vh,26px)' }}>
+              <h2 className="display d3" data-split>
                 Altitude defines <em>perspective.</em>
               </h2>
               <div className="sc-steps" id="scSteps">
@@ -498,7 +548,6 @@ export default function Home() {
         <section className="shell contact" id="contact" data-alt="0">
           <div className="wrap g12">
             <div className="col-main">
-              <p className="eyebrow" data-anim="fade">Touchdown · 0 m AGL</p>
               <h2 className="display d2" data-split>
                 Assignments &amp; <em>commissions.</em>
               </h2>
@@ -517,10 +566,9 @@ export default function Home() {
             {/* Pilot Profile Card in Contact Section (Right Side) */}
             <div className="col-side contact-pilot-card" data-anim="fade">
               <div className="contact-pilot-frame">
-                <div className="reticle tl"><i></i><i></i></div>
-                <div className="reticle tr"><i></i><i></i></div>
-                <div className="reticle bl"><i></i><i></i></div>
-                <div className="reticle br"><i></i><i></i></div>
+                <div className="reticle" aria-hidden="true">
+                  <i /><i /><i /><i />
+                </div>
                 <div className="pilot-hud-crosshair" aria-hidden="true">
                   <div className="ch-center-target">
                     <span className="ch-ring" />

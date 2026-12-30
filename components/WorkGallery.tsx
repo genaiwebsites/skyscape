@@ -187,9 +187,6 @@ export default function WorkGallery() {
         {/* Header Title & Description */}
         <div className="work-header-grid">
           <div className="work-title-box">
-            <div className="eyebrow-group">
-              <p className="eyebrow">Selected work · 2018 – 2026</p>
-            </div>
             <h2 className="display d2">
               Terrain, coastal &amp; <em>urban geometry.</em>
             </h2>
@@ -236,7 +233,7 @@ export default function WorkGallery() {
           </div>
         </div>
 
-        {/* Bento Grid Showcase — Strictly 2 Sizes by Orientation */}
+        {/* Bento Grid Showcase: Strictly 2 Sizes by Orientation */}
         <div className="bento-gallery-wrap">
           <div className="bento-grid">
             <AnimatePresence>

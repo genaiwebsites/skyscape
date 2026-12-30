@@ -8,9 +8,7 @@ import './globals.css';
 const erode = localFont({
   src: [
     { path: './fonts/Erode-Light.woff2', weight: '300', style: 'normal' },
-    { path: './fonts/Erode-LightItalic.woff2', weight: '300', style: 'italic' },
     { path: './fonts/Erode-Regular.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/Erode-Italic.woff2', weight: '400', style: 'italic' },
     { path: './fonts/Erode-Medium.woff2', weight: '500', style: 'normal' },
     { path: './fonts/Erode-Semibold.woff2', weight: '600', style: 'normal' },
   ],
@@ -197,7 +195,7 @@ export default function RootLayout({
                 },
                 {
                   '@type': 'ImageGallery',
-                  name: 'Skyscape Photography Portfolio — Descent from 299m AGL',
+                  name: 'Skyscape Photography Portfolio: Descent from 299m AGL',
                   description:
                     'Telemetric aerial landscape portfolio curated by elevation above ground level (AGL).',
                   author: {

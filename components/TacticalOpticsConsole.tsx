@@ -14,32 +14,34 @@ export default function TacticalOpticsConsole() {
   };
 
   return (
-    <div className="optics-hud-wrap" title="Tactical Viewfinder Optics Mode">
-      <div className="optics-hud-label">OPTICS</div>
+    <div className="optics-hud-wrap" role="group" aria-label="Hero lens mode">
       <div className="optics-hud-btn-group">
         <button
           type="button"
           className={`optics-btn ${mode === 0 ? 'active rgb' : ''}`}
+          aria-pressed={mode === 0}
           onClick={() => changeOptics(0, 'RGB')}
-          title="RGB Standard 4K Color"
+          title="Natural color view"
         >
-          RGB
+          Color
         </button>
         <button
           type="button"
           className={`optics-btn ${mode === 1 ? 'active flir' : ''}`}
+          aria-pressed={mode === 1}
           onClick={() => changeOptics(1, 'FLIR')}
-          title="FLIR Thermal Infrared Heatmap"
+          title="Thermal infrared heatmap"
         >
-          <span className="flir-dot" /> FLIR
+          Thermal
         </button>
         <button
           type="button"
           className={`optics-btn ${mode === 2 ? 'active negative' : ''}`}
+          aria-pressed={mode === 2}
           onClick={() => changeOptics(2, 'NEGATIVE')}
-          title="B&W Inverse Infrared Reconnaissance"
+          title="Inverse monochrome infrared"
         >
-          NEG IR
+          Mono IR
         </button>
       </div>
     </div>

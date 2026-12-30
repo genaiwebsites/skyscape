@@ -320,7 +320,7 @@ void main(){
   vec2 shake = vec2(noise(vec2(uTime*4.2, 1.0)), noise(vec2(2.5, uTime*3.8))) - 0.5;
   uv += shake * (0.0004 + abs(uVel)*0.0015);
 
-  // Default uncompressed aspect ratio zoom — 1.00 fits full landscape photograph without cropping
+  // Default uncompressed aspect ratio zoom: 1.00 fits full landscape photograph without cropping
   float zoom = 1.00;
   vec2 g = (uv - 0.5) / zoom + 0.5;
   g += uMouse * vec2(0.012, 0.010) * (1.0 + d * 0.3);
@@ -660,10 +660,10 @@ void main(){
 
       const st =
         a <= 4
-          ? 'LANDED · MOTORS OFF'
+          ? 'LANDED'
           : p < 0.02
-          ? 'AGL · HOVER'
-          : 'AGL · DESCENT';
+          ? 'HOVER'
+          : 'DESCENT';
       if (altState) altState.textContent = st;
       if (altRail) altRail.classList.toggle('landed', a <= 4);
       if (head) head.classList.toggle('scrolled', window.scrollY > 40);
@@ -1246,7 +1246,7 @@ void main(){
     const t0 = performance.now();
     let tickFrame: number;
 
-    // Cache telemetry refs once — querying inside rAF thrashes style recalc
+    // Cache telemetry refs once: querying inside rAF thrashes style recalc
     const pEl = document.getElementById('hudPitch');
     const rEl = document.getElementById('hudRoll');
     const vsEl = document.getElementById('hudVS');
@@ -1274,7 +1274,7 @@ void main(){
       if (pEl) pEl.textContent = `${(-15.4 + Math.sin(t * 0.008) * 0.5).toFixed(1)}°`;
       if (rEl) rEl.textContent = `${(0.8 + Math.cos(t * 0.006) * 0.4 >= 0 ? '+' : '')}${(0.8 + Math.cos(t * 0.006) * 0.4).toFixed(1)}°`;
       if (vsEl) vsEl.textContent = `${(1.8 + Math.sin(t * 0.005) * 0.3).toFixed(1)} m/s`;
-      if (wEl) wEl.textContent = `${(3.2 + Math.cos(t * 0.004) * 0.2).toFixed(1)} m/s ↘`;
+      if (wEl) wEl.textContent = `${(3.2 + Math.cos(t * 0.004) * 0.2).toFixed(1)} m/s`;
       if (latEl) latEl.textContent = `${Math.floor(12 + Math.sin(t * 0.01) * 2)} ms`;
 
       if (shown > 0.985 || el > 1.6) {
@@ -1319,7 +1319,7 @@ void main(){
 
       tl
         .set(['.hud', '.h-corner', '.cue', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 })
-        // Tiny hold at 100% — visual confirmation before dissolve
+        // Tiny hold at 100%: visual confirmation before dissolve
         .to(pre, {
           autoAlpha: 0,
           duration: 0.65,
@@ -1327,7 +1327,7 @@ void main(){
           force3D: true,
           delay: 0.12,
         })
-        // Curtain fades out 100ms behind — creates a clean depth layering
+        // Curtain fades out 100ms behind for clean depth layering
         .to(curtain, {
           autoAlpha: 0,
           duration: 0.75,

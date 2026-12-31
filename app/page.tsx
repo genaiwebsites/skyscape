@@ -6,42 +6,11 @@ import { ContactEmailLink, ContactInstagramLink } from '@/components/ContactLink
 export default function Home() {
   return (
     <>
-      {/* ── Tactile Darkroom Atmospheric Layers (fixed, GPU-safe) ── */}
+      {/* ── Tactile Darkroom Atmospheric Layers + Subtle Pulsating LiDAR Stipple Relief ── */}
       <div className="atm-field" aria-hidden="true" />
-      <div className="sky-optic-grid" aria-hidden="true" />
-      <div className="sky-optic-bg" aria-hidden="true">
-        <svg className="sky-optic-svg" viewBox="0 0 800 800" fill="none">
-          {/* Outer azimuth degree ring (slow drift) */}
-          <g className="sky-optic-dial">
-            <circle cx="400" cy="400" r="356" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.4" />
-            <circle cx="400" cy="400" r="342" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.5 16.5" strokeOpacity="0.55" />
-            <circle cx="400" cy="400" r="300" stroke="currentColor" strokeWidth="0.6" strokeDasharray="4 10" strokeOpacity="0.28" />
-            <g stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.45">
-              <line x1="400" y1="26" x2="400" y2="54" />
-              <line x1="400" y1="746" x2="400" y2="774" />
-              <line x1="26" y1="400" x2="54" y2="400" />
-              <line x1="746" y1="400" x2="774" y2="400" />
-            </g>
-            <g stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.28">
-              <line x1="148" y1="148" x2="164" y2="164" />
-              <line x1="652" y1="148" x2="636" y2="164" />
-              <line x1="148" y1="652" x2="164" y2="636" />
-              <line x1="652" y1="652" x2="636" y2="636" />
-            </g>
-          </g>
-
-          {/* Static calibrated altitude rings & nadir crosshair */}
-          <circle cx="400" cy="400" r="244" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.24" />
-          <circle cx="400" cy="400" r="168" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 7" strokeOpacity="0.32" />
-          <circle cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.26" />
-          <line x1="400" y1="90" x2="400" y2="710" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.16" />
-          <line x1="90" y1="400" x2="710" y2="400" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.16" />
-          <circle cx="400" cy="400" r="3" fill="currentColor" fillOpacity="0.55" />
-
-          {/* Pulsating radio-altimeter ping rings */}
-          <circle className="sky-ping sky-ping-a" cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.9" />
-          <circle className="sky-ping sky-ping-b" cx="400" cy="400" r="96" stroke="currentColor" strokeWidth="0.9" />
-        </svg>
+      <div className="lidar-wrap" id="lidarWrap" aria-hidden="true">
+        <canvas className="lidar-relief lidar-base" id="lidarRelief" />
+        <canvas className="lidar-relief lidar-crests" id="lidarCrests" />
       </div>
       <div className="earthshift" id="earthshift" aria-hidden="true" />
       <div className="film-grain" aria-hidden="true" />
@@ -117,9 +86,8 @@ export default function Home() {
               <line x1="160" y1="302" x2="160" y2="314" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
               <line x1="6" y1="160" x2="18" y2="160" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
               <line x1="302" y1="160" x2="314" y2="160" stroke="rgba(242,241,237,0.28)" strokeWidth="0.8" />
-              {/* Expanding radio-altimeter ping rings */}
-              <circle className="pre-ping pre-ping-a" cx="160" cy="160" r="34" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.75" />
-              <circle className="pre-ping pre-ping-b" cx="160" cy="160" r="34" stroke="rgba(200, 205, 211,0.5)" strokeWidth="0.75" />
+              {/* Subtle breathing optical gimbal focus ring */}
+              <circle className="pre-focus-ring" cx="160" cy="160" r="78" stroke="rgba(200, 205, 211,0.34)" strokeWidth="0.75" strokeDasharray="6 10" />
             </svg>
 
             {/* Layer 2: Precision top-down orthographic quadcopter (DJI Air 2S blueprint) */}
@@ -334,15 +302,41 @@ export default function Home() {
             34.15° N · 77.57° E
           </div>
 
+          {/* Contextual Sensor Legend (only visible in Thermal / Mono IR modes) */}
+          <div className="optics-readout" id="opticsReadout" data-mode="0" aria-hidden="true">
+            <div className="or-panel or-thermal">
+              <div className="or-head">LWIR · 8–14 µm</div>
+              <div className="or-scale-row">
+                <div className="or-labels">
+                  <span>34°C</span>
+                  <span>26°C</span>
+                  <span>19°C</span>
+                </div>
+                <i className="or-bar" />
+              </div>
+              <div className="or-foot">Ironbow · ε 0.95</div>
+            </div>
+            <div className="or-panel or-ir">
+              <div className="or-head">NIR · 720 nm</div>
+              <div className="or-sub">Wood Effect · Monochrome</div>
+              <div className="or-foot">Foliage bright · Water dark</div>
+            </div>
+          </div>
+
+          {/* Subtle Mechanical Shutter Ring on Optics Switch */}
+          <div className="shutter-flash" id="shutterFlash" aria-hidden="true">
+            <span className="shutter-ring" />
+          </div>
+
           <div className="shell hero-in">
             <div className="wrap">
               <div className="hero-main-group" id="heroMainGroup" data-depth="0.04">
                 <h1 className="display d1" data-split>
-                  Where Volcanic Ridge<br />Meets <em>Sapphire Lagoon.</em>
+                  Where Volcanic Ridge<br />Meets <em>Emerald Lagoon.</em>
                 </h1>
                 <div className="hero-sub">
                   <p className="lede">
-                    Captured from 168 metres above Macondé Viewpoint in Baie du Cap, Mauritius: where winding coastal roads trace the razor-thin geometry of ancient land and emerald ocean.
+                    Two ribbons of road hug a sunlit spine above Macondé, where reef light turns the sea to glass.
                   </p>
                   <div className="hero-meta meta">
                     <span>Location<b>Macondé Viewpoint, Mauritius</b></span>
@@ -357,20 +351,20 @@ export default function Home() {
           <div className="hero-beats" id="heroBeats" aria-hidden="true">
             <div className="wrap">
               <p className="beat" id="beat1">
-                <span className="beat-k">High Band · 245 m AGL · Western Coast, India</span>
-                <span className="beat-l">Winding coastal tarmac ribbons trace <em>ocean-carved geology.</em></span>
+                <span className="beat-k">High Band · 245 m AGL · Western Ghats, India</span>
+                <span className="beat-l">One quiet road splits <em>emerald paddy into dusk.</em></span>
               </p>
               <p className="beat" id="beat2">
                 <span className="beat-k">Mid Descent · 198 m AGL · Mount Ijen, Java</span>
-                <span className="beat-l">Turquoise acid caldera carved into <em>steaming volcanic peak.</em></span>
+                <span className="beat-l">Bare branches frame <em>steam over turquoise stone.</em></span>
               </p>
               <p className="beat" id="beat3">
-                <span className="beat-k">Plateau Band · 142 m AGL · Swarna Estuary</span>
-                <span className="beat-l">Lush green meadows meet <em>winding river channels.</em></span>
+                <span className="beat-k">Plateau Band · 142 m AGL · Manipal, Karnataka</span>
+                <span className="beat-l">First light fractures <em>through mist above the palms.</em></span>
               </p>
               <p className="beat" id="beat4">
-                <span className="beat-k">Approach Band · 88 m AGL · Angel&apos;s Billabong</span>
-                <span className="beat-l">Natural tide pools sculpted by <em>crashing ocean surf.</em></span>
+                <span className="beat-k">Approach Band · 88 m AGL · Nusa Penida, Bali</span>
+                <span className="beat-l">White surf crowns <em>a cliff carved by the tide.</em></span>
               </p>
             </div>
           </div>

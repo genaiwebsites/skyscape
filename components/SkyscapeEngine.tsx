@@ -17,13 +17,189 @@ const PPM = 6;
 
 export default function SkyscapeEngine() {
   useEffect(() => {
-    // 1. Scroll restoration
+    // 1. Scroll restoration & instant scrollbar-compensated lock (prevents frame-0 shift)
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
 
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FINE = matchMedia('(pointer:fine)').matches;
     const MOBILE = matchMedia('(max-width:900px)').matches;
+
+    let disposed = false;
+    const textureTimers: ReturnType<typeof setTimeout>[] = [];
+
+    if (!RM) {
+      const sbw = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = 'hidden';
+      if (sbw > 0) document.body.style.paddingRight = `${sbw}px`;
+    }
+
+    // Shared GL state so preloader ticker can start immediately on frame 0
+    const GL = {
+      descent: 0,
+      mix: 0,
+      vel: 0,
+      reveal: 1,
+      opticsFrom: 0,
+      opticsTo: 0,
+      opticsWipe: 1,
+    };
+    let lenis: Lenis | null = null;
+
+    // 1a. Start butter-smooth monotonic preloader ticker BEFORE heavy WebGL/GSAP setup
+    const pre = document.getElementById('pre');
+    const num = document.getElementById('preNum');
+    const bar = document.getElementById('preBar');
+    const status = document.getElementById('preStatus');
+    const sats = document.getElementById('preSats');
+    const curtain = document.getElementById('curtain');
+    const pEl = document.getElementById('hudPitch');
+    const rEl = document.getElementById('hudRoll');
+    const vsEl = document.getElementById('hudVS');
+    const wEl = document.getElementById('hudWind');
+    const latEl = document.getElementById('hudLatency');
+
+    const preloadUrls = [
+      '/images/hero/mauritius-coastal-drone-photography-skyscape.jpg',
+      '/ui/birds.svg',
+    ];
+    let preloadDone = 0;
+    let shown = 0;
+    let lastAltStr = '000';
+    let lastStage = '';
+    let lastSats = '';
+    let lastHudT = 0;
+    let launched = false;
+    let tickFrame = 0;
+    let initFrame = 0;
+    const stages = [
+      'Motors armed',
+      'Climbing',
+      'Levelling off',
+      'Gimbal to nadir',
+      'Holding 299 m',
+    ];
+    preloadUrls.forEach((u) => {
+      const im = new Image();
+      im.onload = im.onerror = () => {
+        preloadDone++;
+      };
+      im.src = u;
+    });
+
+    const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+
+    function launchPreloader() {
+      if (disposed) return;
+      if (num) num.textContent = '299';
+      if (bar) bar.style.transform = 'scaleX(1)';
+      if (status) status.textContent = 'Holding 299 m';
+      if (sats) sats.textContent = 'GPS LOCK · 18 SATS';
+
+      if (RM) {
+        if (pre) pre.style.display = 'none';
+        if (curtain) curtain.style.display = 'none';
+        GL.reveal = 1;
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        gsap.set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 });
+        return;
+      }
+      if (lenis) lenis.stop();
+      if (curtain) gsap.set(curtain, { autoAlpha: 0, display: 'none' });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (disposed) return;
+          if (pre) gsap.set(pre, { display: 'none', willChange: 'auto', clearProps: 'transform' });
+          if (bar) gsap.set(bar, { willChange: 'auto' });
+          document.body.style.overflow = '';
+          document.body.style.paddingRight = '';
+          window.scrollTo(0, 0);
+          if (lenis) {
+            lenis.scrollTo(0, { immediate: true });
+            lenis.start();
+          }
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+        },
+      });
+
+      tl
+        .set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 });
+      if (pre) {
+        tl.to(
+          pre,
+          {
+            autoAlpha: 0,
+            scale: 1.016,
+            duration: 0.72,
+            ease: 'power3.inOut',
+            force3D: true,
+          },
+          0.08
+        );
+      }
+    }
+
+    const preT0 = performance.now();
+    let preLastT = preT0;
+
+    function tick(t: number) {
+      if (disposed || launched) return;
+      tickFrame = requestAnimationFrame(tick);
+
+      const dt = Math.min(0.05, Math.max(0.001, (t - preLastT) / 1000));
+      preLastT = t;
+      const el = (t - preT0) / 1000;
+      const ready = preloadDone >= preloadUrls.length;
+
+      // Monotonic curve: never spikes on frame 1 when hero image is cached
+      const paced = easeOutCubic(Math.min(1, el / 1.35));
+      const target = ready || el > 2.2 ? paced : Math.min(0.88, paced);
+
+      // Frame-rate independent exponential smoothing
+      shown += (target - shown) * (1 - Math.exp(-9.0 * dt));
+      if ((ready || el > 2.2) && el >= 1.2 && shown > 0.992) {
+        shown = 1;
+      }
+
+      if (bar) bar.style.transform = `scaleX(${shown.toFixed(4)})`;
+
+      const altStr = String(Math.round(shown * CEIL)).padStart(3, '0');
+      if (num && altStr !== lastAltStr) {
+        lastAltStr = altStr;
+        num.textContent = altStr;
+      }
+
+      const stageStr = stages[Math.min(stages.length - 1, Math.floor(shown * stages.length))];
+      if (status && stageStr !== lastStage) {
+        lastStage = stageStr;
+        status.textContent = stageStr;
+      }
+
+      const satsStr = shown > 0.42 ? 'GPS LOCK · 18 SATS' : 'ACQUIRING GPS';
+      if (sats && satsStr !== lastSats) {
+        lastSats = satsStr;
+        sats.textContent = satsStr;
+      }
+
+      if (t - lastHudT >= 120) {
+        lastHudT = t;
+        const roll = 0.8 + Math.cos(t * 0.004) * 0.35;
+        if (pEl) pEl.textContent = `${(-15.4 + Math.sin(t * 0.005) * 0.45).toFixed(1)}°`;
+        if (rEl) rEl.textContent = `${roll >= 0 ? '+' : ''}${roll.toFixed(1)}°`;
+        if (vsEl) vsEl.textContent = `${(1.8 + Math.sin(t * 0.004) * 0.25).toFixed(1)} m/s`;
+        if (wEl) wEl.textContent = `${(3.2 + Math.cos(t * 0.003) * 0.2).toFixed(1)} m/s`;
+        if (latEl) latEl.textContent = `${Math.round(12 + Math.sin(t * 0.006) * 2)} ms`;
+      }
+
+      if (shown >= 1) {
+        launched = true;
+        cancelAnimationFrame(tickFrame);
+        launchPreloader();
+      }
+    }
+    tickFrame = requestAnimationFrame(tick);
 
     // 2. Register GSAP ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
@@ -197,8 +373,7 @@ export default function SkyscapeEngine() {
       }
     }
 
-    // 5. Original WebGL Shader
-    const GL = { descent: 0, mix: 0, vel: 0, reveal: 1, opticsMode: 0, targetOpticsMode: 0 };
+    // 5. Original WebGL Shader (uses shared GL state declared above)
 
     // Interactive Alt Drone Icon Click Handler
     const altDrone = document.getElementById('altDrone');
@@ -218,13 +393,15 @@ export default function SkyscapeEngine() {
       });
     }
 
-    // 4. WebGL Engine
+    // 4. WebGL Engine (deferred 1 animation frame so preloader paints cleanly first)
     const cv = document.getElementById('glc') as HTMLCanvasElement | null;
     const heroEl = document.getElementById('hero');
     let glReady = false;
     let stopGL = () => {};
 
     if (cv && heroEl) {
+      initFrame = requestAnimationFrame(() => {
+      if (disposed) return;
       const gl = cv.getContext('webgl', {
         alpha: true,
         antialias: false,
@@ -233,6 +410,7 @@ export default function SkyscapeEngine() {
       });
 
       if (gl) {
+        gl.getExtension('OES_standard_derivatives');
         const VS = `
 attribute vec2 p;
 varying vec2 vUv;
@@ -243,6 +421,7 @@ void main(){
 
         const OCT = MOBILE ? '2' : '3';
         const FS = `
+#extension GL_OES_standard_derivatives : enable
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -251,7 +430,7 @@ precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uA, uB, uC, uD, uE;
 uniform vec2 uRes, uResA, uResB, uResC, uResD, uResE, uMouse;
-uniform float uTime, uDescent, uMix, uVel, uReveal, uOpticsMode;
+uniform float uTime, uDescent, uMix, uVel, uReveal, uOpticsFrom, uOpticsTo, uOpticsWipe;
 
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){
@@ -278,38 +457,67 @@ vec3 samp(sampler2D t, vec2 uv, float ab){
   return vec3(texture2D(t, stR).r, texture2D(t, stG).g, texture2D(t, stB).b);
 }
 
-// Military-Grade FLIR Thermal Infrared Heatmap Shader
-vec3 applyFLIR(vec3 color) {
-  float lum = dot(color, vec3(0.299, 0.587, 0.114));
-  vec3 navy = vec3(0.02, 0.05, 0.18);
-  vec3 indigo = vec3(0.22, 0.04, 0.45);
-  vec3 magenta = vec3(0.75, 0.10, 0.52);
-  vec3 amber = vec3(0.96, 0.50, 0.06);
-  vec3 yellow = vec3(0.98, 0.94, 0.35);
-  vec3 white = vec3(1.0, 1.0, 0.95);
-
-  vec3 therm;
-  if (lum < 0.20) {
-    therm = mix(navy, indigo, lum * 5.0);
-  } else if (lum < 0.40) {
-    therm = mix(indigo, magenta, (lum - 0.20) * 5.0);
-  } else if (lum < 0.65) {
-    therm = mix(magenta, amber, (lum - 0.40) * 4.0);
-  } else if (lum < 0.85) {
-    therm = mix(amber, yellow, (lum - 0.65) * 5.0);
-  } else {
-    therm = mix(yellow, white, (lum - 0.85) * 6.66);
-  }
-  return therm;
+// Authentic FLIR Ironbow LWIR Thermal Palette (radiometric heat proxy)
+vec3 ironbowPalette(float t) {
+  t = clamp(t, 0.0, 1.0);
+  vec3 c0 = vec3(0.03, 0.03, 0.11); // Deep cool water / shadow (~19°C)
+  vec3 c1 = vec3(0.11, 0.05, 0.25); // Cool indigo foliage
+  vec3 c2 = vec3(0.42, 0.11, 0.39); // Mid magenta-violet
+  vec3 c3 = vec3(0.79, 0.27, 0.21); // Warm crimson-rust terrain
+  vec3 c4 = vec3(0.96, 0.56, 0.14); // Hot sunlit ridge / asphalt
+  vec3 c5 = vec3(0.99, 0.86, 0.42); // Intense solar peak
+  vec3 c6 = vec3(1.00, 0.97, 0.84); // White-hot emission (~34°C)
+  if (t < 0.16) return mix(c0, c1, t / 0.16);
+  if (t < 0.34) return mix(c1, c2, (t - 0.16) / 0.18);
+  if (t < 0.54) return mix(c2, c3, (t - 0.34) / 0.20);
+  if (t < 0.74) return mix(c3, c4, (t - 0.54) / 0.20);
+  if (t < 0.90) return mix(c4, c5, (t - 0.74) / 0.16);
+  return mix(c5, c6, (t - 0.90) / 0.10);
 }
 
-// B&W Inverse Infrared Reconnaissance Shader (Black Hot Tactical Optics)
-vec3 applyBWNegative(vec3 color) {
+vec3 applyThermal(vec3 color, vec2 uv) {
   float lum = dot(color, vec3(0.299, 0.587, 0.114));
-  float negLum = smoothstep(0.04, 0.96, 1.0 - lum);
-  vec3 darkMetal = vec3(0.04, 0.06, 0.09);
-  vec3 brightSilver = vec3(0.92, 0.95, 0.98);
-  return mix(darkMetal, brightSilver, negLum);
+  // Physical heat proxy: warm sunlit surfaces (high R/G vs B) radiate warmer than cool blue water
+  float blueCool = clamp(color.b - max(color.r, color.g) * 0.72, 0.0, 1.0);
+  float warmBias = clamp((color.r - color.b) * 0.58 + (color.g - color.b) * 0.16, -0.22, 0.32);
+  float heat = clamp(lum * 0.92 + warmBias - blueCool * 0.45, 0.0, 1.0);
+  heat = smoothstep(0.05, 0.92, heat);
+  vec3 therm = ironbowPalette(heat);
+  // Subtle MSX-style structural edge crispness so terrain/roads stay razor readable
+  float edge = 0.0;
+#ifdef GL_OES_standard_derivatives
+  float dx = dFdx(lum);
+  float dy = dFdy(lum);
+  edge = clamp(sqrt(dx * dx + dy * dy) * 7.5, 0.0, 0.38);
+#endif
+  therm += vec3(edge * 0.52);
+  // Faint real-time microbolometer sensor shimmer (NETD noise)
+  float grain = (hash(uv * uRes * 0.45 + fract(uTime * 11.3)) - 0.5) * 0.032;
+  return clamp(therm + vec3(grain), 0.0, 1.0);
+}
+
+// Authentic 720nm Near-Infrared Monochrome (Wood Effect + Selenium Silver Gelatin)
+vec3 applyMonoIR(vec3 color, vec2 uv) {
+  float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  // Chlorophyll proxy: healthy foliage reflects strongly in NIR -> glowing silver-white
+  float foliage = clamp((color.g - color.b * 0.88) * 2.25 + (color.r - color.b * 0.85) * 0.65, 0.0, 1.0);
+  // Deep ocean water absorbs NIR -> rich velvet obsidian
+  float waterAbsorb = clamp((color.b - color.r * 0.82) * 1.65, 0.0, 1.0);
+  float ir = clamp(lum * 0.84 + foliage * 0.58 - waterAbsorb * 0.46, 0.0, 1.0);
+  // Silver-gelatin S-curve contrast for gallery print tonal depth
+  ir = smoothstep(0.04, 0.94, ir);
+  ir = mix(ir, ir * ir * (3.0 - 2.0 * ir), 0.55);
+  // Whisper-cool selenium darkroom tint
+  vec3 silver = mix(vec3(0.035, 0.04, 0.048), vec3(0.955, 0.952, 0.94), ir);
+  // Fine archival halide micro-grain
+  float grain = (hash(uv * uRes * 0.65 + 3.17) - 0.5) * 0.022;
+  return clamp(silver + vec3(grain), 0.0, 1.0);
+}
+
+vec3 evalOptics(float mode, vec3 rgb, vec2 uv) {
+  if (mode < 0.5) return rgb;
+  if (mode < 1.5) return applyThermal(rgb, uv);
+  return applyMonoIR(rgb, uv);
 }
 
 void main(){
@@ -367,15 +575,21 @@ void main(){
   col *= 1.0 - edge * 0.14;
   col *= smoothstep(0.0, 0.4, uReveal + (1.0 - abs(vUv.y - 0.5) * 1.5));
 
-  // Apply Tactical Optics Modes (RGB -> FLIR -> NEGATIVE IR)
-  if (uOpticsMode > 0.01) {
-    vec3 flirCol = applyFLIR(col);
-    vec3 negCol = applyBWNegative(col);
-    if (uOpticsMode <= 1.0) {
-      col = mix(col, flirCol, uOpticsMode);
+  // Direct circular camera-shutter iris wipe between any two optics modes
+  if (abs(uOpticsFrom - uOpticsTo) > 0.1 || uOpticsTo > 0.5) {
+    if (uOpticsWipe >= 0.999) {
+      col = evalOptics(uOpticsTo, col, vUv);
     } else {
-      float negW = clamp(uOpticsMode - 1.0, 0.0, 1.0);
-      col = mix(flirCol, negCol, negW);
+      vec3 cFrom = evalOptics(uOpticsFrom, col, vUv);
+      vec3 cTo = evalOptics(uOpticsTo, col, vUv);
+      vec2 asp = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+      float dist = length((vUv - vec2(0.5)) * asp);
+      float maxR = length(vec2(0.5) * asp) * 1.12;
+      float r = uOpticsWipe * maxR;
+      float mask = 1.0 - smoothstep(r - 0.11, r + 0.04, dist);
+      // Whisper-fine optical rim glint along the sweeping iris edge
+      float rim = exp(-pow((dist - r) / 0.018, 2.0)) * (1.0 - uOpticsWipe) * 0.24;
+      col = mix(cFrom, cTo, mask) + vec3(rim);
     }
   }
 
@@ -426,7 +640,9 @@ void main(){
               uMix: u('uMix'),
               uVel: u('uVel'),
               uReveal: u('uReveal'),
-              uOpticsMode: u('uOpticsMode'),
+              uOpticsFrom: u('uOpticsFrom'),
+              uOpticsTo: u('uOpticsTo'),
+              uOpticsWipe: u('uOpticsWipe'),
             };
             gl.uniform1i(u('uA'), 0);
             gl.uniform1i(u('uB'), 1);
@@ -447,32 +663,49 @@ void main(){
               unit: number,
               resU: WebGLUniformLocation | null
             ) {
-              const t = gl!.createTexture();
-              const im = new Image();
-              im.crossOrigin = 'anonymous';
-              im.onload = () => {
-                gl!.activeTexture(gl!.TEXTURE0 + unit);
-                gl!.bindTexture(gl!.TEXTURE_2D, t);
-                gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, true);
-                gl!.texImage2D(
-                  gl!.TEXTURE_2D,
-                  0,
-                  gl!.RGB,
-                  gl!.RGB,
-                  gl!.UNSIGNED_BYTE,
-                  im
-                );
-                gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
-                gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-                gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-                gl!.uniform2f(resU, im.width, im.height);
-                checkLoaded();
+              const startLoad = () => {
+                if (disposed) return;
+                const t = gl!.createTexture();
+                const im = new Image();
+                im.crossOrigin = 'anonymous';
+                im.onload = () => {
+                  const upload = () => {
+                    if (disposed) return;
+                    gl!.activeTexture(gl!.TEXTURE0 + unit);
+                    gl!.bindTexture(gl!.TEXTURE_2D, t);
+                    gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, true);
+                    gl!.texImage2D(
+                      gl!.TEXTURE_2D,
+                      0,
+                      gl!.RGB,
+                      gl!.RGB,
+                      gl!.UNSIGNED_BYTE,
+                      im
+                    );
+                    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
+                    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
+                    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
+                    gl!.uniform2f(resU, im.width, im.height);
+                    checkLoaded();
+                  };
+                  if (typeof im.decode === 'function') {
+                    im.decode().then(upload, upload);
+                  } else {
+                    upload();
+                  }
+                };
+                im.onerror = () => {
+                  console.warn('[skyscape] texture failed:', src);
+                  checkLoaded();
+                };
+                im.src = src;
               };
-              im.onerror = () => {
-                console.warn('[skyscape] texture failed:', src);
-                checkLoaded();
-              };
-              im.src = src;
+              // Upload hero cover immediately; stagger secondary scroll textures so startup stays fluid
+              if (unit === 0) {
+                startLoad();
+              } else {
+                textureTimers.push(setTimeout(startLoad, unit * 150));
+              }
             }
             texture(
               '/images/hero/mauritius-coastal-drone-photography-skyscape.jpg',
@@ -544,10 +777,36 @@ void main(){
               mx = (e.clientX / innerWidth - 0.5) * 2;
               my = (e.clientY / innerHeight - 0.5) * 2;
             };
+            const opticsReadout = document.getElementById('opticsReadout');
+            const shutterFlash = document.getElementById('shutterFlash');
+            let wipeT0 = performance.now();
+            const WIPE_DUR = 0.62;
+
             const onOpticsChange = (e: Event) => {
-              const customEv = e as CustomEvent<{ mode: number }>;
-              if (typeof customEv.detail?.mode === 'number') {
-                GL.targetOpticsMode = customEv.detail.mode;
+              const customEv = e as CustomEvent<{ mode: number; prevMode?: number }>;
+              if (typeof customEv.detail?.mode !== 'number') return;
+              const nextMode = customEv.detail.mode;
+              const fromMode =
+                typeof customEv.detail.prevMode === 'number'
+                  ? customEv.detail.prevMode
+                  : GL.opticsTo;
+              if (nextMode === GL.opticsTo && GL.opticsWipe >= 0.999) return;
+              GL.opticsFrom = fromMode;
+              GL.opticsTo = nextMode;
+              GL.opticsWipe = RM ? 1 : 0;
+              wipeT0 = performance.now();
+
+              if (opticsReadout) {
+                opticsReadout.setAttribute('data-mode', String(nextMode));
+              }
+              if (shutterFlash && !RM) {
+                shutterFlash.classList.remove('fire', 'to-flir', 'to-ir');
+                // Restart CSS pulse cleanly
+                void shutterFlash.offsetWidth;
+                shutterFlash.classList.add(
+                  'fire',
+                  nextMode === 1 ? 'to-flir' : nextMode === 2 ? 'to-ir' : 'to-rgb'
+                );
               }
             };
             window.addEventListener('skyscape:optics', onOpticsChange);
@@ -557,13 +816,17 @@ void main(){
                 passive: true,
               });
 
+            const easeOutQuart = (x: number) => 1 - Math.pow(1 - x, 4);
             let animId: number;
             (function frame(t: number) {
               animId = requestAnimationFrame(frame);
               if (!glReady || !onScreen || document.hidden) return;
               cx += (mx - cx) * 0.05;
               cy += (my - cy) * 0.05;
-              GL.opticsMode += (GL.targetOpticsMode - GL.opticsMode) * 0.08;
+              if (GL.opticsWipe < 1) {
+                const wp = Math.min(1, (t - wipeT0) / 1000 / WIPE_DUR);
+                GL.opticsWipe = easeOutQuart(wp);
+              }
 
               gl!.uniform1f(U_.uTime, (t - t0) / 1000);
               gl!.uniform2f(U_.uMouse, cx, cy);
@@ -571,7 +834,9 @@ void main(){
               gl!.uniform1f(U_.uMix, GL.mix);
               gl!.uniform1f(U_.uVel, GL.vel);
               gl!.uniform1f(U_.uReveal, GL.reveal);
-              gl!.uniform1f(U_.uOpticsMode, GL.opticsMode);
+              gl!.uniform1f(U_.uOpticsFrom, GL.opticsFrom);
+              gl!.uniform1f(U_.uOpticsTo, GL.opticsTo);
+              gl!.uniform1f(U_.uOpticsWipe, GL.opticsWipe);
               gl!.drawArrays(gl!.TRIANGLES, 0, 3);
             })(t0);
 
@@ -585,10 +850,10 @@ void main(){
             }
           }
         }
-      }
+      });
+    }
 
     // 6. Lenis smooth scroll with luxury inertial momentum
-    let lenis: Lenis | null = null;
     if (!RM) {
       lenis = new Lenis({
         duration: 1.2,
@@ -641,6 +906,9 @@ void main(){
 
     // 7. Page altitude & GSAP triggers
     const earthshift = document.getElementById('earthshift');
+    const lidarWrap = document.getElementById('lidarWrap');
+    const lidarEl = document.getElementById('lidarRelief') as HTMLCanvasElement | null;
+    const lidarCrestsEl = document.getElementById('lidarCrests') as HTMLCanvasElement | null;
     const hudAlt = document.getElementById('hudAlt');
     const altVal = document.getElementById('altVal');
     const altState = document.getElementById('altState');
@@ -648,11 +916,100 @@ void main(){
     const chipVal = document.getElementById('chipVal');
 
     const setEarth = earthshift ? gsap.quickSetter(earthshift, 'opacity') : null;
+    const setLidarY = lidarWrap ? gsap.quickSetter(lidarWrap, 'y', 'px') : null;
+
+    // Procedural aerial LiDAR stipple relief split into breathing base & crest layers
+    const renderLidarRelief = () => {
+      if (!lidarEl || disposed) return;
+      const w = Math.min(1920, Math.max(640, window.innerWidth));
+      const h = Math.min(1300, Math.round(window.innerHeight * 1.12));
+      lidarEl.width = w;
+      lidarEl.height = h;
+      const ctx = lidarEl.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      let crestCtx: CanvasRenderingContext2D | null = null;
+      if (lidarCrestsEl) {
+        lidarCrestsEl.width = w;
+        lidarCrestsEl.height = h;
+        crestCtx = lidarCrestsEl.getContext('2d');
+        crestCtx?.clearRect(0, 0, w, h);
+      }
+
+      // Smooth multi-octave domain-warped organic terrain field
+      const elev = (nx: number, ny: number) => {
+        const wx = nx + 0.14 * Math.sin(ny * 4.2 + nx * 1.3) + 0.06 * Math.cos(ny * 7.8 - nx * 2.1);
+        const wy = ny + 0.12 * Math.cos(nx * 3.7 - ny * 1.6) + 0.05 * Math.sin(nx * 8.2 + ny * 2.4);
+        const a = Math.sin(wx * 5.2 + wy * 2.1) * 0.42;
+        const b = Math.cos(wx * 3.1 - wy * 5.8 + 1.4) * 0.31;
+        const c = Math.sin(wx * 9.4 + wy * 6.3 - 0.8) * 0.17;
+        const d = Math.cos(wx * 14.5 - wy * 11.2 + 2.3) * 0.1;
+        return (a + b + c + d) * 0.5 + 0.5;
+      };
+
+      const hash2 = (x: number, y: number) => {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      };
+
+      const spacing = MOBILE ? 17 : 14;
+      const cols = Math.ceil(w / spacing);
+      const rows = Math.ceil(h / spacing);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const jx = (hash2(c, r) - 0.5) * spacing * 0.88;
+          const jy = (hash2(r + 17, c + 31) - 0.5) * spacing * 0.88;
+          const px = c * spacing + jx;
+          const py = r * spacing + jy;
+          const nx = px / w;
+          const ny = py / h;
+          const z = elev(nx, ny);
+
+          // Cluster stipple points naturally into broken elevation strata bands (no continuous lines)
+          const band = (z * 6.5) % 1;
+          const distToBand = Math.abs(band - 0.5);
+          if (distToBand > 0.17) continue;
+
+          const crest = 1 - distToBand / 0.17;
+          const alpha = (0.06 + crest * 0.2) * (0.55 + z * 0.55);
+          const radius = 0.6 + crest * 0.78 + (z > 0.72 ? 0.2 : 0);
+
+          if (z > 0.66 && crest > 0.38 && crestCtx) {
+            crestCtx.fillStyle = `rgba(214, 174, 128, ${(alpha * 1.15).toFixed(3)})`;
+            crestCtx.beginPath();
+            crestCtx.arc(px, py, radius + 0.15, 0, Math.PI * 2);
+            crestCtx.fill();
+          } else {
+            ctx.fillStyle = `rgba(202, 210, 222, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    };
+
+    let cleanupLidar = () => {};
+    if (lidarEl) {
+      textureTimers.push(setTimeout(renderLidarRelief, 160));
+      let lastLidarW = window.innerWidth;
+      const onLidarResize = () => {
+        if (Math.abs(window.innerWidth - lastLidarW) > 120) {
+          lastLidarW = window.innerWidth;
+          renderLidarRelief();
+        }
+      };
+      window.addEventListener('resize', onLidarResize, { passive: true });
+      cleanupLidar = () => window.removeEventListener('resize', onLidarResize);
+    }
 
     const updateAltitude = (p: number) => {
       const a = Math.round(CEIL * (1 - p));
       if (setTape) setTape(window.innerHeight / 2 - CEIL * p * PPM);
       if (setEarth) setEarth(Math.max(0, (p - 0.55) / 0.45));
+      if (setLidarY) setLidarY(-p * 44);
       if (altVal) altVal.textContent = String(a);
       if (chipVal) chipVal.textContent = a + ' M';
       if (hudAlt) hudAlt.textContent = (CEIL * (1 - p)).toFixed(1) + ' m AGL';
@@ -715,6 +1072,7 @@ void main(){
             a = Math.round(CEIL * (1 - p));
           if (setTape) setTape(window.innerHeight / 2 - CEIL * p * PPM);
           if (setEarth) setEarth(Math.max(0, (p - 0.55) / 0.45));
+          if (setLidarY) setLidarY(-p * 44);
           if (a !== lastAlt) {
             lastAlt = a;
             if (altVal) altVal.textContent = String(a);
@@ -1226,132 +1584,15 @@ void main(){
       });
     }
 
-    // 10. Preloader Ticker Loop (Navbar & Altimeter remain permanently visible)
-    if (!RM) document.body.style.overflow = 'hidden';
-    const pre = document.getElementById('pre')!;
-    const num = document.getElementById('preNum')!;
-    const bar = document.getElementById('preBar')!;
-    const status = document.getElementById('preStatus')!;
-    const sats = document.getElementById('preSats')!;
-    const curtain = document.getElementById('curtain')!;
-    const urls = [
-      '/images/hero/mauritius-coastal-drone-photography-skyscape.jpg',
-      '/ui/birds.svg',
-    ];
-    let done = 0,
-      shown = 0;
-    const stages = [
-      'Motors armed',
-      'Climbing',
-      'Levelling off',
-      'Gimbal to nadir',
-      'Holding 299 m',
-    ];
-    urls.forEach((u) => {
-      const i = new Image();
-      i.onload = i.onerror = () => {
-        done++;
-      };
-      i.src = u;
-    });
-    const t0 = performance.now();
-    let tickFrame: number;
-
-    // Cache telemetry refs once: querying inside rAF thrashes style recalc
-    const pEl = document.getElementById('hudPitch');
-    const rEl = document.getElementById('hudRoll');
-    const vsEl = document.getElementById('hudVS');
-    const wEl = document.getElementById('hudWind');
-    const latEl = document.getElementById('hudLatency');
-
-    (function tick(t) {
-      tickFrame = requestAnimationFrame(tick);
-      const el = (t - t0) / 1000;
-      const real = urls.length > 0 ? done / urls.length : 1;
-      const floor = Math.min(1, el / 1.1);
-      const target = Math.min(1, real * 0.4 + floor * 0.6);
-      shown += (target - shown) * 0.18;
-      if (num) num.textContent = String(Math.round(shown * CEIL)).padStart(3, '0');
-      if (bar) bar.style.transform = 'scaleX(' + shown + ')';
-      if (status)
-        status.textContent =
-          stages[
-            Math.min(stages.length - 1, Math.floor(shown * stages.length))
-          ];
-      if (sats)
-        sats.textContent = shown > 0.4 ? 'GPS LOCK · 18 SATS' : 'ACQUIRING GPS';
-
-      // Dynamic real-time live flight telemetry fluctuations
-      if (pEl) pEl.textContent = `${(-15.4 + Math.sin(t * 0.008) * 0.5).toFixed(1)}°`;
-      if (rEl) rEl.textContent = `${(0.8 + Math.cos(t * 0.006) * 0.4 >= 0 ? '+' : '')}${(0.8 + Math.cos(t * 0.006) * 0.4).toFixed(1)}°`;
-      if (vsEl) vsEl.textContent = `${(1.8 + Math.sin(t * 0.005) * 0.3).toFixed(1)} m/s`;
-      if (wEl) wEl.textContent = `${(3.2 + Math.cos(t * 0.004) * 0.2).toFixed(1)} m/s`;
-      if (latEl) latEl.textContent = `${Math.floor(12 + Math.sin(t * 0.01) * 2)} ms`;
-
-      if (shown > 0.985 || el > 1.6) {
-        cancelAnimationFrame(tickFrame);
-        launch();
-        return;
-      }
-    })(t0);
-
-    function launch() {
-      if (num) num.textContent = '299';
-      if (bar) bar.style.transform = 'scaleX(1)';
-
-      if (RM) {
-        if (pre) pre.style.display = 'none';
-        if (curtain) curtain.style.display = 'none';
-        GL.reveal = 1;
-        document.body.style.overflow = '';
-        gsap.set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 });
-        return;
-      }
-      if (lenis) lenis.stop();
-
-      // Promote to compositor layers before animation starts
-      gsap.set(pre, { force3D: true, willChange: 'transform, opacity' });
-      gsap.set(curtain, { force3D: true, willChange: 'opacity' });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          gsap.set(pre, { display: 'none', willChange: 'auto' });
-          gsap.set(curtain, { willChange: 'auto' });
-          document.body.style.overflow = '';
-          window.scrollTo(0, 0);
-          if (lenis) {
-            lenis.scrollTo(0, { immediate: true });
-            lenis.start();
-          }
-          // Defer to avoid competing with compositor frames
-          setTimeout(() => ScrollTrigger.refresh(), 80);
-        },
-      });
-
-      tl
-        .set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 })
-        // Tiny hold at 100%: visual confirmation before dissolve
-        .to(pre, {
-          autoAlpha: 0,
-          duration: 0.65,
-          ease: 'power2.inOut',
-          force3D: true,
-          delay: 0.12,
-        })
-        // Curtain fades out 100ms behind for clean depth layering
-        .to(curtain, {
-          autoAlpha: 0,
-          duration: 0.75,
-          ease: 'power2.inOut',
-          force3D: true,
-        }, '<+0.1')
-        // Hero GL reveal starts with the dissolve
-        .to(GL, { reveal: 1, duration: 1.4, ease: 'power2.out', force3D: true }, '<');
-    }
-
     return () => {
+      disposed = true;
       cancelAnimationFrame(tickFrame);
+      cancelAnimationFrame(initFrame);
+      textureTimers.forEach((id) => clearTimeout(id));
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
       stopGL();
+      cleanupLidar();
       window.removeEventListener('scroll', onScrollDronePitch);
       if (onParallaxMove) window.removeEventListener('mousemove', onParallaxMove);
       document.removeEventListener('contextmenu', handleContextMenu, { capture: true });

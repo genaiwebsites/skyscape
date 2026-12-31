@@ -145,12 +145,9 @@ main{position:relative;z-index:1}
   justify-content: space-between;
   padding: clamp(28px, 4.5vh, 48px) clamp(28px, 4vw, 56px);
   overflow: hidden;
-  will-change: transform, opacity;
-  animation: preOnset 0.4s var(--ease) both;
-}
-@keyframes preOnset {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  opacity: 1;
+  will-change: opacity, transform;
+  transform: translateZ(0);
 }
 
 .pre-optic-grid {
@@ -266,6 +263,8 @@ main{position:relative;z-index:1}
   height: 100%;
   display: block;
   z-index: 1;
+  transform: translateZ(0);
+  contain: layout style paint;
 }
 .pre-drone-svg {
   position: relative;
@@ -273,27 +272,33 @@ main{position:relative;z-index:1}
   width: 72%;
   height: 72%;
   display: block;
-  filter: drop-shadow(0 8px 24px rgba(9, 11, 13, 0.72));
+  transform: translateZ(0);
+  contain: layout style paint;
 }
 .pre-dial {
+  transform-box: view-box;
   transform-origin: 160px 160px;
-  animation: skyCompassDrift 90s linear infinite;
+  will-change: transform;
+  animation: skyDialDrift 110s linear infinite;
 }
-.pre-ping {
+.pre-focus-ring {
+  transform-box: view-box;
   transform-origin: 160px 160px;
-  opacity: 0;
-  animation: preAltPing 3.8s cubic-bezier(.16, 1, .3, 1) infinite;
+  will-change: transform, opacity;
+  animation: preFocusBreath 3.4s ease-in-out infinite;
 }
-.pre-ping-b {
-  animation-delay: -1.9s;
+@keyframes skyDialDrift {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
-@keyframes preAltPing {
-  0% { transform: scale(1); opacity: 0; }
-  14% { opacity: 0.5; }
-  100% { transform: scale(3.9); opacity: 0; }
+@keyframes preFocusBreath {
+  0%, 100% { transform: scale(0.96); opacity: 0.22; }
+  50%      { transform: scale(1.04); opacity: 0.5; }
 }
 .pre-rotor {
-  animation: preRotorSpin 0.22s linear infinite;
+  transform-box: view-box;
+  will-change: transform;
+  animation: preRotorSpin 0.42s linear infinite;
 }
 .rotor-fl { transform-origin: 52px 64px; }
 .rotor-fr { transform-origin: 188px 64px; animation-direction: reverse; }
@@ -304,14 +309,15 @@ main{position:relative;z-index:1}
   to { transform: rotate(360deg); }
 }
 .pre-led {
-  animation: preLedPulse 1.4s ease-in-out infinite;
+  will-change: opacity;
+  animation: preLedPulse 1.6s ease-in-out infinite;
 }
 .pre-led-rear {
-  animation-delay: -0.7s;
+  animation-delay: -0.8s;
 }
 @keyframes preLedPulse {
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 0.25; }
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 0.28; }
 }
 
 .cardinal {
@@ -362,9 +368,14 @@ main{position:relative;z-index:1}
   letter-spacing: -0.04em;
   color: var(--white);
   font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
   display: flex;
   align-items: baseline;
   gap: 8px;
+}
+#preNum {
+  display: inline-block;
+  min-width: 2.05ch;
 }
 .pre-count small {
   font-family: var(--mono);
@@ -413,67 +424,66 @@ main{position:relative;z-index:1}
   background: var(--white);
   transform: scaleX(0);
   transform-origin: left;
+  will-change: transform;
 }
-.curtain{position:fixed;inset:0;z-index:199;background:var(--ink);pointer-events:none;will-change:opacity;opacity:1;}
+.curtain{position:fixed;inset:0;z-index:199;background:var(--ink);pointer-events:none;will-change:opacity;opacity:0;}
 
 /* Native clean cursor */
 .cur,.cur-ring{display:none!important}
 
-/* Tactile darkroom atmosphere: obsidian skylight depth, precision nadir reticle & velvety film grain */
+/* Tactile silver-gelatin darkroom atmosphere + procedural LiDAR stipple relief (zero lines, zero circles) */
 .atm-field{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(90% 58% at 50% -6%, rgba(200, 205, 211,.06) 0%, transparent 60%),
-    radial-gradient(75% 52% at 88% 28%, rgba(242,241,237,.022) 0%, transparent 62%),
-    radial-gradient(70% 50% at 14% 74%, rgba(200, 205, 211,.026) 0%, transparent 64%),
-    linear-gradient(180deg, #0D1014 0%, #0B0D0F 52%, #0F0E0C 100%);
+    radial-gradient(96% 62% at 50% -10%, rgba(198, 206, 216, 0.09) 0%, transparent 62%),
+    radial-gradient(78% 52% at 88% 22%, rgba(226, 224, 218, 0.036) 0%, transparent 65%),
+    radial-gradient(76% 52% at 12% 78%, rgba(201, 154, 107, 0.038) 0%, transparent 66%),
+    linear-gradient(180deg, #12161C 0%, #0D1014 44%, #0B0D0F 74%, #13100C 100%);
 }
-.sky-optic-grid{
-  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.085;
-  background-size:144px 144px;
-  background-position:center;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144' fill='none'%3E%3Cpath d='M72 67v10M67 72h10' stroke='%23C8CDD3' stroke-width='0.7' stroke-opacity='0.6'/%3E%3Ccircle cx='0' cy='0' r='0.9' fill='%23F2F1ED' fill-opacity='0.35'/%3E%3Ccircle cx='144' cy='0' r='0.9' fill='%23F2F1ED' fill-opacity='0.35'/%3E%3Ccircle cx='0' cy='144' r='0.9' fill='%23F2F1ED' fill-opacity='0.35'/%3E%3Ccircle cx='144' cy='144' r='0.9' fill='%23F2F1ED' fill-opacity='0.35'/%3E%3C/svg%3E");
-}
-.sky-optic-bg{
-  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  display:flex;align-items:center;justify-content:flex-end;
-}
-.sky-optic-svg{
-  width:min(82vw,940px);
-  height:min(82vw,940px);
-  margin-right:clamp(-260px,-14vw,-120px);
-  color:var(--haze);
-  opacity:.14;
+.lidar-wrap{
+  position:fixed;
+  top:-4%;left:0;
+  width:100%;height:112%;
+  z-index:0;
+  pointer-events:none;
   will-change:transform;
+  -webkit-mask-image:radial-gradient(ellipse 84% 78% at 50% 50%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.86) 66%, rgba(0,0,0,1) 100%);
+  mask-image:radial-gradient(ellipse 84% 78% at 50% 50%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.86) 66%, rgba(0,0,0,1) 100%);
 }
-.sky-optic-dial{
-  transform-origin:400px 400px;
-  animation:skyCompassDrift 120s linear infinite;
+.lidar-relief{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+  display:block;
+  will-change:opacity,transform;
 }
-.sky-ping{
-  transform-origin:400px 400px;
-  opacity:0;
-  animation:skyAltPing 7.5s cubic-bezier(.16,1,.3,1) infinite;
+.lidar-base{
+  opacity:.5;
+  animation:lidarBreathBase 9s ease-in-out infinite;
 }
-.sky-ping-b{
-  animation-delay:-3.75s;
+.lidar-crests{
+  opacity:.46;
+  animation:lidarBreathCrest 6.8s ease-in-out infinite;
+  animation-delay:-3.4s;
 }
-@keyframes skyCompassDrift{
-  from{transform:rotate(0deg)}
-  to{transform:rotate(360deg)}
+@keyframes lidarBreathBase{
+  0%,100%{opacity:.38;transform:scale(1)}
+  50%{opacity:.58;transform:scale(1.008)}
 }
-@keyframes skyAltPing{
-  0%{transform:scale(1);opacity:0}
-  12%{opacity:.58}
-  100%{transform:scale(3.6);opacity:0}
+@keyframes lidarBreathCrest{
+  0%,100%{opacity:.22}
+  50%{opacity:.72}
+}
+@media (max-width:900px){
+  .lidar-wrap{opacity:.68}
 }
 .earthshift{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
-  background:radial-gradient(105% 74% at 50% 112%,rgba(201,154,107,.13),transparent 62%),
+  background:radial-gradient(108% 74% at 50% 114%,rgba(201,154,107,.14),transparent 62%),
              linear-gradient(0deg,var(--earth),transparent 72%)}
 .film-grain{
-  position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.036;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:220px 220px;
+  position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.044;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:256px 256px;
   background-repeat:repeat;
 }
 
@@ -842,49 +852,117 @@ main{position:relative;z-index:1}
   .mobile-menu-btn { display: flex !important; }
 }
 
-/* Clean segmented hero lens mode switcher */
+/* Bespoke mechanical camera-shutter hero lens mode switcher — height locked to .audio-btn (32px) */
 .optics-hud-wrap {
   display: inline-flex;
   align-items: center;
-  background: rgba(18, 21, 24, 0.78);
+  height: 32px;
+  box-sizing: border-box;
+  gap: 2px;
+  background: rgba(15, 18, 22, 0.82);
   border: 1px solid rgba(242, 241, 237, 0.14);
-  padding: 3px;
+  padding: 2px 2px 2px 7px;
   border-radius: 999px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(242, 241, 237, 0.06);
   user-select: none;
+  flex: none;
+  transition: border-color 0.35s var(--ease);
+}
+.optics-hud-wrap.mode-flir {
+  border-color: rgba(232, 134, 62, 0.38);
+}
+.optics-hud-wrap.mode-negative {
+  border-color: rgba(200, 208, 218, 0.34);
+}
+.optics-iris {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 3px;
+  color: var(--haze);
+  flex: none;
+  transition: color 0.35s var(--ease);
+}
+.optics-hud-wrap.mode-flir .optics-iris {
+  color: #EE9B54;
+}
+.optics-hud-wrap.mode-negative .optics-iris {
+  color: #DCE2EA;
+}
+.optics-iris .iris-blades {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.optics-iris.snap {
+  animation: irisShutterSnap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes irisShutterSnap {
+  0% { transform: scale(1); }
+  32% { transform: scale(0.76); }
+  100% { transform: scale(1); }
 }
 .optics-hud-btn-group {
-  display: flex;
-  align-items: center;
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: 100%;
   gap: 2px;
 }
+.optics-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--white);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  will-change: transform, width;
+  transition:
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.35s var(--ease),
+    opacity 0.2s ease;
+}
+.optics-thumb.ready {
+  opacity: 1;
+}
+.optics-thumb.mode-flir {
+  background: linear-gradient(135deg, #F4A359 0%, #D96836 100%);
+}
+.optics-thumb.mode-negative {
+  background: linear-gradient(135deg, #D9DFE8 0%, #9CA6B4 100%);
+}
 .optics-btn {
+  position: relative;
+  z-index: 1;
   background: transparent;
   border: 0;
   color: var(--fog);
   font-family: var(--body);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.01em;
-  padding: 5px 12px;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  height: 100%;
+  padding: 0 10px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+  transition: color 0.3s var(--ease);
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
 }
 .optics-btn:hover {
   color: var(--white);
-  background: rgba(242, 241, 237, 0.08);
 }
 .optics-btn.active {
-  background: var(--white);
-  color: var(--ink);
-}
-.optics-btn.active.flir {
-  background: var(--amber);
   color: var(--ink);
 }
 .optics-btn.active:hover {
@@ -892,7 +970,17 @@ main{position:relative;z-index:1}
 }
 
 @media (max-width: 768px) {
-  .optics-btn { padding: 4px 9px; font-size: 10.5px; }
+  .optics-hud-wrap { height: 30px; padding: 2px 2px 2px 6px; }
+  .optics-iris { width: 13px; height: 13px; margin-right: 1px; }
+  .optics-btn { padding: 0 8px; font-size: 10px; }
+  .audio-btn { height: 30px; width: 30px; }
+}
+@media (max-width: 420px) {
+  .optics-iris { display: none; }
+  .optics-hud-wrap { padding: 2px; }
+}
+@media (max-width: 359px) {
+  .optics-btn { padding: 0 7px; font-size: 9.5px; }
 }
 
 /* Ambient Audio Controller Widget */
@@ -1241,6 +1329,126 @@ main{position:relative;z-index:1}
   animation: blip 2s ease-in-out infinite;
 }
 
+/* Contextual Sensor Readout (Thermal Ironbow scale / 720nm NIR legend) */
+.optics-readout {
+  position: absolute;
+  top: calc(clamp(82px, 10vh, 96px) + 114px);
+  right: calc(var(--gutter) + 22px);
+  z-index: 6;
+  pointer-events: none;
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+.or-panel {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s var(--ease), transform 0.45s var(--ease);
+  position: absolute;
+  top: 0;
+  right: 0;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.optics-readout[data-mode="1"] .or-thermal,
+.optics-readout[data-mode="2"] .or-ir {
+  opacity: 1;
+  transform: translateY(0);
+}
+.or-head {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--white);
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(9, 11, 13, 0.92);
+}
+.optics-readout[data-mode="1"] .or-head {
+  color: #F4A359;
+}
+.or-sub {
+  font-family: var(--body);
+  font-size: 11px;
+  color: var(--fog);
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(9, 11, 13, 0.92);
+}
+.or-scale-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin-block: 2px;
+}
+.or-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(242, 241, 237, 0.8);
+  text-shadow: 0 1px 8px rgba(9, 11, 13, 0.95);
+}
+.or-bar {
+  display: block;
+  width: 5px;
+  height: 76px;
+  border-radius: 99px;
+  border: 1px solid rgba(242, 241, 237, 0.22);
+  background: linear-gradient(
+    180deg,
+    #FFF6C8 0%,
+    #F9AE36 22%,
+    #D65038 48%,
+    #6C1D63 72%,
+    #1B0E3F 88%,
+    #07091C 100%
+  );
+}
+.or-foot {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-shadow: 0 2px 10px rgba(9, 11, 13, 0.95);
+}
+
+/* Subtle Optical Shutter Ring Blink on Mode Change */
+.shutter-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.shutter-ring {
+  width: 24vmin;
+  height: 24vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 241, 237, 0.55);
+  opacity: 0;
+  transform: scale(0.35);
+  will-change: transform, opacity;
+}
+.shutter-flash.fire .shutter-ring {
+  animation: shutterPulseRing 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shutter-flash.fire.to-flir .shutter-ring {
+  border-color: rgba(244, 163, 89, 0.62);
+}
+.shutter-flash.fire.to-ir .shutter-ring {
+  border-color: rgba(220, 226, 234, 0.62);
+}
+@keyframes shutterPulseRing {
+  0% { opacity: 0.52; transform: scale(0.32); }
+  70% { opacity: 0.16; transform: scale(4.6); }
+  100% { opacity: 0; transform: scale(6.4); }
+}
+
 /* Beat 0: Mauritius Coastal Lagoon (Sapphire Ocean & Golden Light) */
 .hero-kick{
   margin-bottom:clamp(18px,2.4vh,28px);
@@ -1268,21 +1476,21 @@ main{position:relative;z-index:1}
   position:absolute;
   inset:auto 0 0 0;
   padding-top:clamp(90px,14vh,150px);
-  padding-left:calc(var(--rail) + var(--gutter) + 22px);
-  padding-right:calc(var(--gutter) + 22px);
-  padding-bottom:clamp(108px,13.5vh,148px);
+  padding-left:calc(var(--rail) + var(--gutter) + 20px);
+  padding-right:calc(var(--gutter) + 20px);
+  padding-bottom:clamp(54px,7vh,72px);
   background:linear-gradient(180deg, transparent 0%, rgba(11,13,15,0.48) 40%, rgba(11,13,15,0.86) 100%);
   pointer-events:none;
   z-index:5;
 }
-.hero-beats .wrap{display:grid}
+.hero-beats .wrap{display:grid;max-width:none;margin-inline:0}
 .beat{
   grid-area:1/1;
   opacity:0;
   display:flex;
   flex-direction:column;
-  gap:clamp(12px,1.8vh,20px);
-  max-width:clamp(28ch,38vw,42ch);
+  gap:clamp(10px,1.5vh,16px);
+  max-width:clamp(26ch,36vw,40ch);
 }
 .beat-k{
   font-family:var(--mono);
@@ -2703,8 +2911,9 @@ main{position:relative;z-index:1}
   .audio-ctrl{margin-left:0}
   .alt{display:none}.chip{display:block}
   .h-corner.tl{left:var(--gutter)}
-  .hero-in,.hero-beats{padding-left:calc(var(--gutter) + 20px);padding-right:calc(var(--gutter) + 20px)}
-  .hud{display:none}
+  .hero-in{padding-left:calc(var(--gutter) + 20px);padding-right:calc(var(--gutter) + 20px)}
+  .hero-beats{padding-left:calc(var(--gutter) + 18px);padding-right:calc(var(--gutter) + 18px);padding-bottom:clamp(72px,10vh,96px)}
+  .hud,.optics-readout{display:none}
   .col-main,.col-side,.work-intro{grid-column:1 / -1}
   .col-side{margin-top:clamp(36px,6vh,60px)}
   .portrait{position:static;max-width:420px}
@@ -2917,8 +3126,7 @@ main{position:relative;z-index:1}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .sky-optic-dial,.sky-ping,.pre-dial,.pre-ping,.pre-rotor,.pre-led{animation:none!important}
-  .sky-ping,.pre-ping{display:none}
+  .lidar-base,.lidar-crests,.pre-dial,.pre-focus-ring,.pre-rotor,.pre-led,.shutter-ring,.optics-iris.snap{animation:none!important}
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;animation-iteration-count:1!important}
   .p-frame img,.shot img,.plate img,.sc-frame img{transform:none!important}
   .sc-frame{clip-path:none!important}

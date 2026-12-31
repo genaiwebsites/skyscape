@@ -12,6 +12,7 @@ export default function HeaderNav() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -42,13 +43,20 @@ export default function HeaderNav() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/skyscape-aerial-photography-logo-white.png"
-            alt="Skyscape Photography Logo"
+            src="/brand/marks/skyscape-mark-regular-white.svg"
+            alt=""
             className="nav-logo"
-            width={34}
-            height={34}
+            width={26}
+            height={26}
           />
-          <span className="brand-text">SKYSCAPE PHOTOGRAPHY</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
+            alt="Skyscape Photography"
+            className="nav-wordmark"
+            width={228}
+            height={9}
+          />
         </a>
 
         {/* Desktop Primary Navigation */}

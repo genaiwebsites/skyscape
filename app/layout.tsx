@@ -55,20 +55,20 @@ export const metadata: Metadata = {
       'Aerial landscape photography across India, flown between 30 and 299 metres above ground level by drone pilot Kshitiz Bathwal.',
     images: [
       {
-        url: `${siteUrl}/og/og_homepage.jpg`,
-        secureUrl: `${siteUrl}/og/og_homepage.jpg`,
+        url: `${siteUrl}/og/skyscape-og-1200x630.jpg`,
+        secureUrl: `${siteUrl}/og/skyscape-og-1200x630.jpg`,
         width: 1200,
         height: 630,
         type: 'image/jpeg',
         alt: 'Skyscape Photography | Aerial Landscape Photography by Kshitiz Bathwal',
       },
       {
-        url: `${siteUrl}/og/square/sq_homepage.jpg`,
-        secureUrl: `${siteUrl}/og/square/sq_homepage.jpg`,
-        width: 800,
-        height: 800,
-        type: 'image/jpeg',
-        alt: 'Skyscape Photography Monogram Logo',
+        url: `${siteUrl}/og/skyscape-brand-square-1024.png`,
+        secureUrl: `${siteUrl}/og/skyscape-brand-square-1024.png`,
+        width: 1024,
+        height: 1024,
+        type: 'image/png',
+        alt: 'Skyscape Photography Official Brand Mark',
       },
     ],
   },
@@ -79,20 +79,20 @@ export const metadata: Metadata = {
       'Aerial landscape photography across India by drone pilot Kshitiz Bathwal.',
     images: [
       {
-        url: `${siteUrl}/og/og_homepage.jpg`,
-        secureUrl: `${siteUrl}/og/og_homepage.jpg`,
+        url: `${siteUrl}/og/skyscape-og-1200x630.jpg`,
+        secureUrl: `${siteUrl}/og/skyscape-og-1200x630.jpg`,
         width: 1200,
         height: 630,
         type: 'image/jpeg',
         alt: 'Skyscape Photography | Aerial Landscape Photography by Kshitiz Bathwal',
       },
       {
-        url: `${siteUrl}/og/square/sq_homepage.jpg`,
-        secureUrl: `${siteUrl}/og/square/sq_homepage.jpg`,
-        width: 800,
-        height: 800,
-        type: 'image/jpeg',
-        alt: 'Skyscape Photography Monogram Logo',
+        url: `${siteUrl}/og/skyscape-brand-square-1024.png`,
+        secureUrl: `${siteUrl}/og/skyscape-brand-square-1024.png`,
+        width: 1024,
+        height: 1024,
+        type: 'image/png',
+        alt: 'Skyscape Photography Official Brand Mark',
       },
     ],
   },
@@ -109,18 +109,21 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/skyscape-aerial-photography-favicon.png', type: 'image/png' },
-      { url: '/favicon.ico' },
-      { url: '/icon.png', type: 'image/png' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/favicons/favicon-circle-dark.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
+      { url: '/icons/favicons/favicon-circle-light.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' },
+      { url: '/icons/favicons/favicon-circle-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/favicons/favicon-circle-320.png', sizes: '320x320', type: 'image/png' },
     ],
-    shortcut: '/skyscape-aerial-photography-favicon.png',
-    apple: [{ url: '/apple-icon.png', type: 'image/png' }],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#0B0D0F',
 };
 
 export default function RootLayout({
@@ -176,8 +179,8 @@ export default function RootLayout({
                   '@id': 'https://www.skyscapephoto.com/#service',
                   name: 'Skyscape Photography',
                   url: 'https://www.skyscapephoto.com',
-                  logo: 'https://www.skyscapephoto.com/skyscape-aerial-photography-logo-white.png',
-                  image: 'https://www.skyscapephoto.com/og/og_homepage.jpg',
+                  logo: 'https://www.skyscapephoto.com/brand/marks/skyscape-logo-512.png',
+                  image: 'https://www.skyscapephoto.com/og/skyscape-og-1200x630.jpg',
                   priceRange: '$$',
                   founder: {
                     '@id': 'https://www.skyscapephoto.com/#person',

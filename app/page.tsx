@@ -55,13 +55,20 @@ export default function Home() {
           <div className="pre-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/skyscape-aerial-photography-logo-white.png"
-              alt="Skyscape Photography Logo"
+              src="/brand/marks/skyscape-mark-small-white.svg"
+              alt=""
               className="pre-logo"
-              width={28}
-              height={28}
+              width={26}
+              height={26}
             />
-            <span className="pre-brand-text">SKYSCAPE PHOTOGRAPHY</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
+              alt="Skyscape Photography"
+              className="pre-wordmark"
+              width={228}
+              height={9}
+            />
           </div>
           <div className="pre-tele-status">
             <span id="preSats" className="sats-tag">Acquiring GPS</span>
@@ -263,7 +270,7 @@ export default function Home() {
           <div className="alt-drone" id="altDrone" role="button" tabIndex={-1} title="UAS Quadcopter Indicator">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/drone-hud-icon.png"
+              src="/ui/drone-hud-icon.png"
               alt="UAS Quadcopter"
               className="alt-drone-img"
               id="altDroneImg"
@@ -307,7 +314,7 @@ export default function Home() {
           <div className="hero-birds-layer" id="heroBirdsLayer" aria-hidden="true" data-depth="-0.18">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/birds.svg"
+              src="/ui/birds.svg"
               alt="Flock of birds aerial animation"
               className="hero-birds-img"
             />
@@ -367,7 +374,6 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="cue" aria-hidden="true">Begin descent</div>
         </section>
 
         {/* ── ABOUT ── */}
@@ -430,50 +436,156 @@ export default function Home() {
             </div>
             <div className="log-grid" id="logGrid">
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="14">0</span><sup>+</sup>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--states" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" />
+                    <g className="ico-needle">
+                      <polygon className="ico-accent-fill" points="12,7.2 14.3,12 12,16.8 9.7,12" />
+                      <line x1="12" y1="7.2" x2="12" y2="12" className="ico-accent" />
+                    </g>
+                  </svg>
+                  <span className="log-idx">01</span>
                 </div>
-                <div className="log-lab">Indian states<br />photographed</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="14">0</span><sup>+</sup>
+                  </div>
+                  <div className="log-lab">Indian states<br />photographed</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="342">0</span>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--flights" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="3.5" y1="19.5" x2="20.5" y2="19.5" opacity="0.45" />
+                    <path className="ico-path" d="M5 16.5C8.5 15.8 11.8 13.4 17.6 7.4" pathLength="100" />
+                    <g className="ico-head">
+                      <polyline className="ico-accent" points="13.4,7 18,7 18,11.6" />
+                    </g>
+                    <circle cx="5" cy="16.5" r="1.4" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span className="log-idx">02</span>
                 </div>
-                <div className="log-lab">Flights<br />completed</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="342">0</span>
+                  </div>
+                  <div className="log-lab">Flights<br />completed</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="118">0</span><u>h</u>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--time" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="8.5" opacity="0.55" />
+                    <circle cx="12" cy="12" r="6" strokeDasharray="1.5 3.2" />
+                    <g className="ico-rotor">
+                      <line x1="12" y1="5.8" x2="12" y2="18.2" />
+                      <line x1="5.8" y1="12" x2="18.2" y2="12" />
+                    </g>
+                    <circle className="ico-accent-dot" cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span className="log-idx">03</span>
                 </div>
-                <div className="log-lab">Time with the<br />props turning</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="118">0</span><u>h</u>
+                  </div>
+                  <div className="log-lab">Time with the<br />props turning</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="1624">0</span><u>km</u>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--dist" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <path className="ico-route" d="M6.2 17.2C8.6 11.4 15.4 12.6 17.8 6.8" strokeDasharray="2.4 2.4" />
+                    <circle cx="5.2" cy="18.2" r="2.1" />
+                    <circle className="ico-dest" cx="18.8" cy="5.8" r="2.1" />
+                  </svg>
+                  <span className="log-idx">04</span>
                 </div>
-                <div className="log-lab">Distance flown<br />over ground</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="1624">0</span><u>km</u>
+                  </div>
+                  <div className="log-lab">Distance flown<br />over ground</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="299">0</span><u>m</u>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--ceil" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <line className="ico-bar" x1="4.5" y1="5" x2="19.5" y2="5" />
+                    <line x1="8.5" y1="19.5" x2="15.5" y2="19.5" opacity="0.4" />
+                    <g className="ico-lift">
+                      <line x1="12" y1="19" x2="12" y2="9" />
+                      <polyline points="8.5,12.2 12,8.7 15.5,12.2" />
+                    </g>
+                  </svg>
+                  <span className="log-idx">05</span>
                 </div>
-                <div className="log-lab">Ceiling reached<br />and held</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="299">0</span><u>m</u>
+                  </div>
+                  <div className="log-lab">Ceiling reached<br />and held</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="2.4" data-dec="1">0</span><u>km</u>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--range" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <circle className="ico-ring-outer" cx="12" cy="12" r="8.5" opacity="0.45" />
+                    <circle className="ico-ring-mid" cx="12" cy="12" r="5" opacity="0.72" />
+                    <line className="ico-sweep" x1="12" y1="12" x2="18" y2="6" opacity="0.65" />
+                    <circle className="ico-accent-dot" cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span className="log-idx">06</span>
                 </div>
-                <div className="log-lab">Furthest from<br />the home point</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="2.4" data-dec="1">0</span><u>km</u>
+                  </div>
+                  <div className="log-lab">Furthest from<br />the home point</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num">
-                  <span data-num="31">0</span><u>min</u>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--airtime" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="7" y="5.5" width="10" height="15" rx="1.6" />
+                    <path d="M10 3.5h4" />
+                    <line className="ico-cell ico-cell-1" x1="9.6" y1="17.5" x2="14.4" y2="17.5" />
+                    <line className="ico-cell ico-cell-2" x1="9.6" y1="14.7" x2="14.4" y2="14.7" />
+                    <line className="ico-cell ico-cell-3" x1="9.6" y1="11.9" x2="14.4" y2="11.9" />
+                    <line className="ico-cell ico-cell-4" x1="9.6" y1="9.1" x2="14.4" y2="9.1" />
+                  </svg>
+                  <span className="log-idx">07</span>
                 </div>
-                <div className="log-lab">Longest single<br />airtime</div>
+                <div className="log-body">
+                  <div className="log-num">
+                    <span data-num="31">0</span><u>min</u>
+                  </div>
+                  <div className="log-lab">Longest single<br />airtime</div>
+                </div>
               </div>
               <div className="log-cell">
-                <div className="log-num" style={{ fontSize: 'clamp(22px,2.3vw,34px)' }}>Air 2S</div>
-                <div className="log-lab">One aircraft,<br />every frame</div>
+                <div className="log-top" aria-hidden="true">
+                  <svg className="log-ico log-ico--craft" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                    <g className="ico-drone">
+                      <line x1="6.4" y1="6.4" x2="10.2" y2="10.2" />
+                      <line x1="17.6" y1="6.4" x2="13.8" y2="10.2" />
+                      <line x1="6.4" y1="17.6" x2="10.2" y2="13.8" />
+                      <line x1="17.6" y1="17.6" x2="13.8" y2="13.8" />
+                      <rect x="9.7" y="8.2" width="4.6" height="7.6" rx="1.8" />
+                      <circle className="ico-prop" cx="5.6" cy="5.6" r="2.6" strokeDasharray="3.2 1.8" />
+                      <circle className="ico-prop-rev" cx="18.4" cy="5.6" r="2.6" strokeDasharray="3.2 1.8" />
+                      <circle className="ico-prop-rev" cx="5.6" cy="18.4" r="2.6" strokeDasharray="3.2 1.8" />
+                      <circle className="ico-prop" cx="18.4" cy="18.4" r="2.6" strokeDasharray="3.2 1.8" />
+                      <circle className="ico-accent-dot" cx="12" cy="10.2" r="0.9" fill="currentColor" stroke="none" />
+                    </g>
+                  </svg>
+                  <span className="log-idx">08</span>
+                </div>
+                <div className="log-body">
+                  <div className="log-num" style={{ fontSize: 'clamp(22px,2.3vw,34px)' }}>Air 2S</div>
+                  <div className="log-lab">One aircraft,<br />every frame</div>
+                </div>
               </div>
             </div>
           </div>
@@ -602,13 +714,20 @@ export default function Home() {
         <div className="foot-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/skyscape-aerial-photography-logo-white.png"
-            alt="Skyscape Photography Logo"
+            src="/brand/marks/skyscape-mark-small-white.svg"
+            alt=""
             className="foot-logo"
-            width={26}
-            height={26}
+            width={22}
+            height={22}
           />
-          <span className="foot-brand-text">SKYSCAPE PHOTOGRAPHY</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
+            alt="Skyscape Photography"
+            className="foot-wordmark"
+            width={215}
+            height={9}
+          />
         </div>
 
         <small className="foot-copy">© 2026 Kshitiz Bathwal · All rights reserved</small>

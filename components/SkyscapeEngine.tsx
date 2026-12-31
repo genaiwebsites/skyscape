@@ -640,7 +640,6 @@ void main(){
     }
 
     // 7. Page altitude & GSAP triggers
-    const head = document.getElementById('head');
     const earthshift = document.getElementById('earthshift');
     const hudAlt = document.getElementById('hudAlt');
     const altVal = document.getElementById('altVal');
@@ -666,7 +665,6 @@ void main(){
           : 'DESCENT';
       if (altState) altState.textContent = st;
       if (altRail) altRail.classList.toggle('landed', a <= 4);
-      if (head) head.classList.toggle('scrolled', window.scrollY > 40);
     };
 
     // Altimeter Drone Scroll Pitch Reaction
@@ -705,8 +703,7 @@ void main(){
 
     if (!RM) {
       let lastAlt = -1,
-        lastState = '',
-        lastStuck: boolean | null = null;
+        lastState = '';
 
       ScrollTrigger.create({
         trigger: document.body,
@@ -735,11 +732,6 @@ void main(){
               if (altRail) altRail.classList.toggle('landed', a <= 4);
             }
           }
-          const stuck = (s.scroll ? s.scroll() : window.scrollY) > 40;
-          if (stuck !== lastStuck) {
-            lastStuck = stuck;
-            if (head) head.classList.toggle('scrolled', stuck);
-          }
         },
       });
 
@@ -755,7 +747,7 @@ void main(){
           history.scrollRestoration = 'manual';
         }
         gsap.set([beat1, beat2, beat3, beat4].filter(Boolean), { autoAlpha: 0, y: 24 });
-        gsap.set(['.hud', '.h-corner', '.cue', heroMainGroup].filter(Boolean), { autoAlpha: 1, y: 0 });
+        gsap.set(['.hud', '.h-corner', heroMainGroup].filter(Boolean), { autoAlpha: 1, y: 0 });
 
         const heroTl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -772,7 +764,6 @@ void main(){
 
         heroTl
           .to(GL, { descent: 1, duration: 3.4, ease: 'power1.inOut' }, 0)
-          .to('.cue', { autoAlpha: 0, duration: 0.2 }, 0)
           .to('.hero-birds-layer', { autoAlpha: 0.25, y: -60, scale: 1.05, duration: 2.8, ease: 'power1.inOut' }, 0)
           // Text smoothly fades OUT as descent proceeds towards Beat 1
           .to(
@@ -944,40 +935,60 @@ void main(){
         );
       });
 
-      /* Flight Log Counters */
-      gsap.utils.toArray<HTMLElement>('#logGrid [data-num]').forEach((el, i) => {
-        const target = parseFloat(el.dataset.num!);
-        const dec = el.dataset.dec ? +el.dataset.dec : 0;
-        const o = { v: 0 };
-        const cell = el.closest('.log-cell') as HTMLElement;
-        const unit = cell?.querySelector('sup, u');
-
-        gsap.to(o, {
-          v: target,
-          ease: 'power3.out',
-          duration: 1.6,
-          delay: i * 0.06,
-          onUpdate: () => {
-            el.textContent = dec
-              ? o.v.toFixed(dec)
-              : Math.round(o.v).toLocaleString('en-IN');
-          },
-          scrollTrigger: { trigger: '#logGrid', start: 'top 86%', once: true },
-        });
+      /* Flight Log Cells & Counters */
+      gsap.utils.toArray<HTMLElement>('#logGrid .log-cell').forEach((cell, i) => {
+        const ico = cell.querySelector('.log-ico');
+        const numEl = cell.querySelector<HTMLElement>('[data-num]');
+        const unit = cell.querySelector('sup, u');
 
         gsap.fromTo(
           cell,
-          { y: 32, autoAlpha: 0, scale: 0.96 },
+          { y: 26, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
-            scale: 1,
-            duration: 1.0,
+            duration: 0.9,
             ease: 'expo.out',
-            delay: i * 0.06,
+            delay: i * 0.055,
             scrollTrigger: { trigger: '#logGrid', start: 'top 86%', once: true },
           }
         );
+
+        if (ico) {
+          gsap.fromTo(
+            ico,
+            { autoAlpha: 0, scale: 0.8, y: 6 },
+            {
+              autoAlpha: 0.72,
+              scale: 1,
+              y: 0,
+              duration: 0.7,
+              ease: 'power3.out',
+              delay: 0.14 + i * 0.055,
+              clearProps: 'opacity,visibility,transform',
+              scrollTrigger: { trigger: '#logGrid', start: 'top 86%', once: true },
+            }
+          );
+        }
+
+        if (numEl) {
+          const target = parseFloat(numEl.dataset.num!);
+          const dec = numEl.dataset.dec ? +numEl.dataset.dec : 0;
+          const o = { v: 0 };
+
+          gsap.to(o, {
+            v: target,
+            ease: 'power3.out',
+            duration: 1.6,
+            delay: i * 0.055,
+            onUpdate: () => {
+              numEl.textContent = dec
+                ? o.v.toFixed(dec)
+                : Math.round(o.v).toLocaleString('en-IN');
+            },
+            scrollTrigger: { trigger: '#logGrid', start: 'top 86%', once: true },
+          });
+        }
 
         if (unit) {
           gsap.fromTo(
@@ -989,7 +1000,7 @@ void main(){
               y: 0,
               duration: 0.8,
               ease: 'back.out(1.7)',
-              delay: 0.75 + i * 0.06,
+              delay: 0.7 + i * 0.055,
               scrollTrigger: { trigger: '#logGrid', start: 'top 86%', once: true },
             }
           );
@@ -1225,7 +1236,7 @@ void main(){
     const curtain = document.getElementById('curtain')!;
     const urls = [
       '/images/hero/mauritius-coastal-drone-photography-skyscape.jpg',
-      '/birds.svg',
+      '/ui/birds.svg',
     ];
     let done = 0,
       shown = 0;
@@ -1293,7 +1304,7 @@ void main(){
         if (curtain) curtain.style.display = 'none';
         GL.reveal = 1;
         document.body.style.overflow = '';
-        gsap.set(['.hud', '.h-corner', '.cue', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 });
+        gsap.set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 });
         return;
       }
       if (lenis) lenis.stop();
@@ -1318,7 +1329,7 @@ void main(){
       });
 
       tl
-        .set(['.hud', '.h-corner', '.cue', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 })
+        .set(['.hud', '.h-corner', '.hero-birds-layer', '#heroMainGroup'], { autoAlpha: 1, y: 0 })
         // Tiny hold at 100%: visual confirmation before dissolve
         .to(pre, {
           autoAlpha: 0,

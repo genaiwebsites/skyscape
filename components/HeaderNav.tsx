@@ -54,8 +54,8 @@ export default function HeaderNav() {
             src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
             alt="Skyscape Photography"
             className="nav-wordmark"
-            width={228}
-            height={9}
+            width={193}
+            height={14}
           />
         </a>
 

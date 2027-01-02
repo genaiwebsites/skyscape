@@ -35,8 +35,8 @@ export default function Home() {
               src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
               alt="Skyscape Photography"
               className="pre-wordmark"
-              width={228}
-              height={9}
+              width={193}
+              height={14}
             />
           </div>
           <div className="pre-tele-status">
@@ -719,8 +719,8 @@ export default function Home() {
             src="/brand/wordmarks/skyscape-wordmark-single-white.svg"
             alt="Skyscape Photography"
             className="foot-wordmark"
-            width={215}
-            height={9}
+            width={172}
+            height={13}
           />
         </div>
 

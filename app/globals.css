@@ -3,11 +3,12 @@
    1 · TOKENS
 ================================================================== */
 :root{
-  /* colour: Monochrome Darkroom Obsidian, Silver Bone & quiet Warm Sand accent */
-  --ink:#0B0D0F; --ink-2:#121518; --ink-3:#191C20; --earth:#15120E;
+  /* colour: Monochrome Darkroom Obsidian, Silver Bone & quiet Warm Sand accent (Rev 3.0) */
+  --void:#07080A; --ink:#0B0D0F; --ink-2:#121518; --ink-3:#191C20; --earth:#15120E;
   --white:#F2F1ED; --fog:#A8ACB2; --dim:#7E848C;
+  --slate-paper:#535860; --body-paper:#343940;
   --haze:#C8CDD3; --brass:#C99A6B; --brass-hi:#D8B185; --brass-dim:#9A7853;
-  --amber:#C99A6B; --rec:#C45C50;
+  --bronze:#7F5F3D; --amber:#C99A6B; --rec:#C45C50;
   --line:rgba(242,241,237,.13); --line-soft:rgba(242,241,237,.06);
   --line-brass:rgba(201,154,107,.32);
 
@@ -182,11 +183,11 @@ main{position:relative;z-index:1}
   opacity: 0.96;
 }
 .pre-wordmark {
-  height: 9px;
+  height: 14px;
   width: auto;
   display: block;
   flex: none;
-  opacity: 0.94;
+  opacity: 0.96;
 }
 .pre-tele-status {
   font-family: var(--mono);
@@ -511,11 +512,11 @@ main{position:relative;z-index:1}
   transition:opacity .3s var(--ease), transform .3s var(--ease);
 }
 .nav-wordmark{
-  height:9px;
+  height:14px;
   width:auto;
   display:block;
   flex:none;
-  opacity:.92;
+  opacity:.94;
   transition:opacity .3s var(--ease);
 }
 .brand:hover .nav-logo{
@@ -2786,11 +2787,11 @@ main{position:relative;z-index:1}
   transition: opacity 0.3s var(--ease);
 }
 .foot-wordmark {
-  height: 8.5px;
+  height: 12.5px;
   width: auto;
   display: block;
   flex: none;
-  opacity: 0.88;
+  opacity: 0.92;
   transition: opacity 0.3s var(--ease);
 }
 .foot-brand:hover .foot-logo,
@@ -2887,8 +2888,8 @@ main{position:relative;z-index:1}
   :root{--rail:66px}
   .nav{gap:20px}
   .nav-logo{width:24px;height:24px}
-  .nav-wordmark{height:8px}
-  .optics-btn{padding:5px 10px}
+  .nav-wordmark{height:12.5px}
+  .optics-btn{padding:0 9px}
   .alt-read span{font-size:12.5px}
   .alt-read small{font-size:7px;letter-spacing:.06em}
   .col-main{grid-column:1 / span 8}
@@ -2938,7 +2939,7 @@ main{position:relative;z-index:1}
   .hgal-idx,.hgal-hint{display:none}
 }
 @media (max-width:768px){
-  .nav-wordmark{height:7.5px}
+  .nav-wordmark{height:11.5px}
   .audio-label{display:none}
   .audio-btn{width:32px;padding:0;gap:0}
 }
@@ -2959,7 +2960,7 @@ main{position:relative;z-index:1}
   .plate .txt{flex-direction:column;align-items:flex-start}
   .foot{flex-direction:column;align-items:center;text-align:center;gap:16px}
   .foot-brand{justify-content:center;max-width:100%}
-  .foot-wordmark{height:clamp(7px,2vw,8.5px);max-width:100%}
+  .foot-wordmark{height:clamp(10.5px,3vw,12.5px);max-width:100%}
   .foot-actions{justify-content:center;flex-wrap:wrap}
   .lb-foot{gap:12px}
   .lb-nav{width:100%;justify-content:flex-end}
@@ -3077,7 +3078,7 @@ main{position:relative;z-index:1}
     height: 22px;
   }
   .pre-wordmark {
-    height: 7.5px;
+    height: 11.5px;
   }
   .sats-tag {
     font-size: 9.5px;
